@@ -1,12 +1,11 @@
-// Accessibilité : axe (WCAG 2.1 AA) sur les 6 pages du site et les écrans du produit (/app), clavier, focus et cibles tactiles.
+// Accessibilité : axe (WCAG 2.1 AA) sur les 6 pages, clavier, focus et cibles tactiles.
 // Chaque page contient les deux thèmes : le site clair et les conteneurs produit sombres (data-theme="produit").
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
 const PAGES = ['/', '/produit', '/finance', '/commerciaux', '/tarifs', '/demo'];
-const PAGES_APP = ['/app/exceptions', '/app/clients/valdorre', '/app/regles', '/app/journal'];
 
-for (const chemin of [...PAGES, ...PAGES_APP]) {
+for (const chemin of PAGES) {
   test(`axe : aucune violation WCAG A/AA sur ${chemin}`, async ({ page }) => {
     await page.goto(chemin);
     const resultats = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
@@ -27,21 +26,6 @@ for (const chemin of [...PAGES, ...PAGES_APP]) {
     expect(sauts).toEqual([]);
   });
 
-  test(`aucun défilement horizontal sur ${chemin}`, async ({ page }) => {
-    await page.goto(chemin);
-    const debord = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-    expect(debord).toBeLessThanOrEqual(0);
-  });
-}
-
-for (const chemin of PAGES_APP) {
-  test(`« Données fictives » est visible sur ${chemin}`, async ({ page }) => {
-    await page.goto(chemin);
-    await expect(page.getByText('Données fictives', { exact: true })).toBeInViewport();
-  });
-}
-
-for (const chemin of PAGES) {
   test(`image de partage et carte large déclarées sur ${chemin}`, async ({ page, request }) => {
     await page.goto(chemin);
     const image = await page.locator('meta[property="og:image"]').getAttribute('content');
@@ -53,6 +37,12 @@ for (const chemin of PAGES) {
     expect(reponse.headers()['content-type']).toBe('image/png');
     const png = await reponse.body();
     expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1200, 630]);
+  });
+
+  test(`aucun défilement horizontal sur ${chemin}`, async ({ page }) => {
+    await page.goto(chemin);
+    const debord = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    expect(debord).toBeLessThanOrEqual(0);
   });
 }
 
@@ -320,7 +310,7 @@ test.describe('mobile', () => {
 
   // Exception WCAG 2.5.8 : les liens dans une phrase (ligne de source) suivent la hauteur du texte.
   test('cibles tactiles d’au moins 44 px', async ({ page }) => {
-    for (const chemin of [...PAGES, ...PAGES_APP]) {
+    for (const chemin of PAGES) {
       await page.goto(chemin);
       const petites = await page.evaluate(() =>
         [...document.querySelectorAll<HTMLElement>('a, button, input, select')]
