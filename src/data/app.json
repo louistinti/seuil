@@ -1,0 +1,88 @@
+{
+  "meta": {
+    "note": "Données fictives des écrans du produit (/app), hors CMS. Aucun résultat, pourcentage ou dépassement ici : ils viennent de decider() et affichageUsage().",
+    "reference": "Menuiseries Valdorre, Négoce Tréhault et Groupe Orvelle sont dans simulateur.json. Seuls les clients absents du simulateur sont décrits ici.",
+    "mention": "Seuil est une entreprise fictive, conçue comme démonstration."
+  },
+  "utilisateur": {
+    "note": "Provisoire : nom repris des maquettes, à confirmer. Défini ici seulement.",
+    "nom": "Credit manager",
+    "initiales": "CM"
+  },
+  "clients": [
+    {
+      "id": "brevanne",
+      "nom": "Fonderie Brévanne",
+      "encours": 61200,
+      "limite": 120000,
+      "retard_en_cours_jours": 41,
+      "pire_retard_12_mois_jours": 24,
+      "couverture_assurance_credit": 100000
+    },
+    {
+      "id": "haut-lauzet",
+      "nom": "Scierie du Haut-Lauzet",
+      "encours": 0,
+      "limite": null,
+      "retard_en_cours_jours": 0,
+      "pire_retard_12_mois_jours": 0,
+      "couverture_assurance_credit": 0
+    }
+  ],
+  "groupes": {
+    "orvelle": [
+      { "nom": "Orvelle Distribution", "encours": 228000 },
+      { "nom": "Orvelle Logistique", "encours": 131500 },
+      { "nom": "Orvelle Services", "encours": 52500 }
+    ]
+  },
+  "demandes": [
+    { "id": "D-1041", "client": "valdorre", "montant": 38000, "recue": "il y a 1 h", "echeance": "Sous 5 jours" },
+    { "id": "D-1040", "client": "orvelle", "montant": 60000, "recue": "il y a 2 h", "echeance": "Livraison demain" },
+    { "id": "D-1039", "client": "brevanne", "montant": 24300, "recue": "hier", "echeance": "Sous 3 jours" },
+    { "id": "D-1038", "client": "haut-lauzet", "montant": 9800, "recue": "hier", "echeance": "Sans échéance" },
+    { "id": "D-1037", "client": "trehault", "montant": 12500, "recue": "hier", "echeance": "Sous 3 jours" }
+  ],
+  "fiches": {
+    "valdorre": {
+      "demande": "D-1041",
+      "client_depuis": 2019,
+      "conditions_paiement": "45 jours fin de mois",
+      "retards_par_mois": [
+        { "mois": "Décembre", "jours": 0 },
+        { "mois": "Janvier", "jours": 3 },
+        { "mois": "Février", "jours": 0 },
+        { "mois": "Mars", "jours": 0 },
+        { "mois": "Avril", "jours": 8 },
+        { "mois": "Mai", "jours": 2 },
+        { "mois": "Juin", "jours": 0 },
+        { "mois": "Juillet", "jours": 0 },
+        { "mois": "Août", "jours": 5 },
+        { "mois": "Septembre", "jours": 0 },
+        { "mois": "Octobre", "jours": 0 },
+        { "mois": "Novembre", "jours": 4 }
+      ],
+      "factures_ouvertes": [
+        { "piece": "F-2041", "echeance_jours": 12, "montant": 64200 },
+        { "piece": "F-2057", "echeance_jours": 19, "montant": 48900 },
+        { "piece": "F-2063", "echeance_jours": 26, "montant": 41300 },
+        { "piece": "F-2070", "echeance_jours": 33, "montant": 28000 }
+      ],
+      "assurance": { "police": "En vigueur" },
+      "informations_legales": { "procedure_collective": "Aucune", "comptes_annuels": "Déposés" }
+    }
+  },
+  "regle_en_modification": {
+    "ordre": 2,
+    "resultat": "Acceptée",
+    "conditions": [
+      { "mesure": "total", "comparaison": "au_plus", "seuil": "limite" },
+      { "mesure": "retard_en_cours", "comparaison": "nul" },
+      { "mesure": "pire_retard_12_mois", "comparaison": "au_plus", "seuil": "j30" }
+    ]
+  },
+  "gouvernance": {
+    "peuvent_modifier": "Finance, credit management",
+    "publication": "Validation par la direction financière"
+  }
+}

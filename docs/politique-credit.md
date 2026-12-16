@@ -56,7 +56,7 @@ Les règles 3 et 4 ne recommandent ni d'accepter ni de refuser : elles renvoient
 | 3 | Le dépassement est couvert, sans retard en cours | Refuser |
 | 4 | Au moins une condition est en cause | Accepter |
 
-Cette définition est une proposition : elle est dans une seule fonction, `motifRequis()` (`src/lib/app/file.ts`).
+Cette définition est une proposition : elle est dans une seule fonction, `motifRequis()` (`src/lib/app/journal.ts`).
 
 ## Taux de traitement de bout en bout
 
