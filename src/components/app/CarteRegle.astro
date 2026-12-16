@@ -3,6 +3,7 @@
 // par le script de la page ; les autres sont en lecture seule.
 import Badge from '../Badge.astro';
 import Etiquette from '../Etiquette.astro';
+import Icone from '../Icone.astro';
 import { blocsLecture } from '../../lib/app/regles';
 import type { Regle } from '../../lib/simulateur';
 
@@ -23,7 +24,15 @@ const { regle, modifiable = false } = Astro.props;
     <Badge resultat={regle.resultat} />
   </div>
   <div class="blocs chiffres" data-blocs={modifiable ? '' : undefined}>
-    {blocsLecture(regle.ordre).map((b) => <span class={b.bloc ? 'bloc' : 'mot'}>{b.texte}</span>)}
+    {/* Même encombrement que les listes dessinées ensuite par le script : pas de saut de mise en page. */}
+    {
+      blocsLecture(regle.ordre).map((b) => (
+        <span class:list={[b.bloc ? 'bloc' : 'mot', { 'bloc--modifiable': b.bloc && modifiable }]}>
+          {b.texte}
+          {b.bloc && modifiable && <Icone nom="chevron" />}
+        </span>
+      ))
+    }
   </div>
   <slot />
 </li>
