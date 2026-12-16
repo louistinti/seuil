@@ -29,7 +29,8 @@ for (const chemin of PAGES) {
   test(`image de partage et carte large déclarées sur ${chemin}`, async ({ page, request }) => {
     await page.goto(chemin);
     const image = await page.locator('meta[property="og:image"]').getAttribute('content');
-    expect(image).toMatch(/\/partage\/[a-z]+\.png$/);
+    // Générée au build, sauf si une image a été choisie dans le contenu (l'accueil : Partage-accueil.png).
+    expect(image).toMatch(chemin === '/' ? /\/(partage\/accueil|_astro\/Partage-accueil\.[\w-]+)\.png$/ : /\/partage\/[a-z]+\.png$/);
     await expect(page.locator('meta[property="og:image:alt"]')).toHaveAttribute('content', /^Seuil : .+ Données fictives\.$/);
     await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute('content', 'summary_large_image');
     const reponse = await request.get(new URL(image!).pathname);
