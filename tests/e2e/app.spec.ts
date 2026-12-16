@@ -147,6 +147,44 @@ test.describe('file des exceptions', () => {
     expect(await compteurs(page)).toEqual(['3', '2', '1']);
   });
 
+  test('en 1440, nom, badge et motif sur une ligne : les trois lignes ont la même hauteur', async ({ page, viewport }) => {
+    test.skip(viewport!.width !== 1440, 'propre au desktop');
+    await page.goto('/app/exceptions');
+    await page.evaluate(() => document.fonts.ready);
+    const lignes = await page.locator('[data-ligne]:visible').evaluateAll((tous) =>
+      tous.map((l) => {
+        const centre = (e: Element) => {
+          const r = e.getBoundingClientRect();
+          return r.top + r.height / 2;
+        };
+        const [bouton, badge] = l.querySelector('.nom')!.children;
+        const motif = l.querySelector('.motif-ligne')!;
+        return {
+          hauteur: Math.round(l.getBoundingClientRect().height),
+          badgeACote: !badge || Math.abs(centre(bouton) - centre(badge)) < 2,
+          lignesDeMotif: Math.round(motif.getBoundingClientRect().height / parseFloat(getComputedStyle(motif).lineHeight)),
+        };
+      }),
+    );
+    expect(lignes).toHaveLength(3);
+    expect(new Set(lignes.map((l) => l.hauteur)).size).toBe(1);
+    expect(lignes.every((l) => l.badgeACote && l.lignesDeMotif === 1)).toBe(true);
+  });
+
+  test('entre 768 et 1280, l’icône d’échéance garde sa taille et aucune cellule ne déborde', async ({ page, viewport }) => {
+    test.skip(viewport!.width !== 1440, 'propre au desktop');
+    for (const width of [1280, 1024, 768]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto('/app/exceptions');
+      await page.evaluate(() => document.fonts.ready);
+      const icones = await page.locator('[data-ligne]:visible .echeance svg').evaluateAll((l) => l.map((e) => e.getBoundingClientRect().width));
+      expect(icones, `${width}`).toEqual([icones[0], icones[0], icones[0]]);
+      expect(icones[0]).toBeGreaterThan(10);
+      const debord = await page.locator('[data-ligne]:visible > *').evaluateAll((l) => l.filter((e) => e.scrollWidth > e.clientWidth + 1).length);
+      expect(debord, `${width}`).toBe(0);
+    }
+  });
+
   test('filtres et recherche, avec et sans résultat', async ({ page }) => {
     await page.goto('/app/exceptions');
     await page.getByRole('button', { name: /^Groupes/ }).click();

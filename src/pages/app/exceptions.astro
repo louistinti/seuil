@@ -250,8 +250,22 @@ const filtres = [
   }
 
   .carte-file {
-    --colonnes-file: minmax(0, 1.9fr) minmax(0, 0.8fr) minmax(0, 1.5fr) minmax(0, 1.2fr);
+    container-type: inline-size;
     padding: var(--space-200);
+  }
+
+  /* Commande et échéance prennent leur largeur, le client et l'usage se partagent le reste. */
+  table {
+    --col-commande: calc(var(--space-800) + var(--space-100));
+    --col-echeance: calc(var(--space-1600) + var(--space-100));
+    --colonnes-file: minmax(0, 1.3fr) var(--col-commande) minmax(0, 1fr) var(--col-echeance);
+  }
+
+  /* Dès que la place le permet, l'usage aussi : nom, badge et motif tiennent sur une ligne, les lignes ont la même hauteur. */
+  @container (min-width: 700px) {
+    table {
+      --colonnes-file: minmax(0, 1fr) var(--col-commande) calc(var(--space-1600) + var(--space-500)) var(--col-echeance);
+    }
   }
 
   table,
@@ -264,7 +278,7 @@ const filtres = [
     display: grid;
     grid-template-columns: var(--colonnes-file);
     align-items: center;
-    gap: var(--space-200);
+    gap: var(--space-150);
     height: var(--space-500);
     padding: 0 var(--space-200);
     border-bottom: 1px solid var(--color-border-default);
