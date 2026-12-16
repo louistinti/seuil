@@ -3,6 +3,7 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import data from '../data/simulateur.json';
+import { largeurJauge } from './simulateur-affichage';
 import { affichageUsage, decider, seuils, type Client, type Decision } from './simulateur';
 
 /**
@@ -14,7 +15,9 @@ const MONTANT_MAX = Math.floor(Number.MAX_SAFE_INTEGER / 1000 / 2); // encours +
 const jours = fc.oneof(fc.constantFrom(0, 1, 29, 30, 31, 59, 60, 61), fc.nat(400));
 const montant = (min: number) => fc.oneof(fc.integer({ min, max: 2_000_000 }), fc.integer({ min, max: MONTANT_MAX }));
 
-const client: fc.Arbitrary<Client> = fc.record({
+type ClientAvecLimite = Client & { limite: number };
+
+const client: fc.Arbitrary<ClientAvecLimite> = fc.record({
   id: fc.constant('genere'),
   nom: fc.constant('Client généré'),
   encours: montant(0),
@@ -42,12 +45,21 @@ const auxBornes = fc
     };
   });
 
-const demande = fc.oneof(fc.record({ client, montant: montant(1) }), auxBornes);
+const demandeAvecLimite = fc.oneof(fc.record({ client, montant: montant(1) }), auxBornes);
+
+/** Nouveau client : aucune limite jamais fixée. */
+const demandeSansLimite = fc.record({ client: client.map((c): Client => ({ ...c, limite: null })), montant: montant(1) });
+
+const demande: fc.Arbitrary<{ client: Client; montant: number }> = fc.oneof(
+  { arbitrary: demandeAvecLimite, weight: 5 },
+  { arbitrary: demandeSansLimite, weight: 1 },
+);
 
 /** La politique FIRST relue depuis sa table, en grands entiers : un second calcul, indépendant du moteur. */
 function regleAttendue(c: Client, commande: number): 1 | 2 | 3 | 4 {
+  if (c.limite === null) return c.retard_en_cours_jours > seuils.retard_en_cours_refus_jours ? 1 : 4;
   const total = BigInt(c.encours) + BigInt(commande);
-  const limite = BigInt(c.limite!);
+  const limite = BigInt(c.limite);
   const plafond = limite * BigInt(100 + seuils.depassement_max_pct);
   const retard = c.retard_en_cours_jours;
   if (total * 100n > plafond || retard > seuils.retard_en_cours_refus_jours) return 1;
@@ -80,9 +92,10 @@ describe('propriétés de decider()', () => {
 
   it('quand le total dépasse la limite, aucun pourcentage ; sinon, un pourcentage et aucun dépassement', () => {
     pourToute((d, c) => {
-      if (d.total > c.limite!) {
+      if (c.limite === null) return; // propriété suivante
+      if (d.total > c.limite) {
         expect(d.usageDixiemes).toBeNull();
-        expect(d.depassement).toBe(d.total - c.limite!);
+        expect(d.depassement).toBe(d.total - c.limite);
         expect(affichageUsage(d)).not.toContain('%');
         expect(affichageUsage(d)).toMatch(/^Dépasse la limite de /);
       } else {
@@ -91,6 +104,22 @@ describe('propriétés de decider()', () => {
         expect(affichageUsage(d)).toContain('%');
       }
     });
+  });
+
+  it('sans limite : règle 1 (retard de plus de 60 jours) ou règle 4, jamais de pourcentage ni de dépassement', () => {
+    fc.assert(
+      fc.property(demandeSansLimite, ({ client: c, montant: m }) => {
+        const d = decider(c, m);
+        expect(d.regle).toBe(c.retard_en_cours_jours > seuils.retard_en_cours_refus_jours ? 1 : 4);
+        expect(d.usageDixiemes).toBeNull();
+        expect(d.depassement).toBe(0);
+        expect(affichageUsage(d)).toBe('Limite à fixer');
+        expect(largeurJauge(d)).toBe(0);
+        expect(d.conditionsEchouees.join()).not.toMatch(/Encours|Couverture/);
+        if (d.regle === 4 && c.retard_en_cours_jours > 0) expect(d.conditionsEchouees.join()).toContain('Retard en cours de');
+      }),
+      { numRuns: 5000 },
+    );
   });
 
   it('pour un même client, augmenter la commande ne transforme jamais un refus en acceptation', () => {

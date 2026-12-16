@@ -132,12 +132,16 @@ function valeur(c: Condition, client: Client, total: number): number {
   throw new Error('Mesure à préciser : la règle ne peut pas être évaluée');
 }
 
-/** Condition vraie pour ce client ? Montants comparés en entiers (× 100), comme dans le moteur du simulateur. */
+/**
+ * Condition vraie pour ce client ? Montants comparés en entiers (× 100), comme dans le moteur du simulateur.
+ * Sans limite de crédit, une condition qui compare à la limite est fausse dans les deux sens.
+ */
 export function conditionVraie(c: Condition, client: Client, total: number): boolean {
   const v = valeur(c, client, total);
   if (c.comparaison === 'nul') return v === 0;
-  const borneCentimes =
-    c.seuil === 'limite' ? client.limite * 100 : c.seuil === 'limite_110' ? client.limite * 110 : Number(c.seuil!.replace('j', '')) * 100;
+  const surLimite = c.seuil === 'limite' || c.seuil === 'limite_110';
+  if (surLimite && client.limite === null) return false;
+  const borneCentimes = surLimite ? client.limite! * (c.seuil === 'limite' ? 100 : 110) : Number(c.seuil!.replace('j', '')) * 100;
   return c.comparaison === 'depasse' ? v * 100 > borneCentimes : v * 100 <= borneCentimes;
 }
 
