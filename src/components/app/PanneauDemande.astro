@@ -1,15 +1,17 @@
 ---
 // Panneau « Demande sélectionnée » : les faits, la règle et ce qui est en cause, avant les deux choix.
-// Contre le biais d'automatisation : « Accepter » n'est en accent que si ce choix ne contredit pas la règle.
+// Contre le biais d'automatisation : « Accepter » n'est en accent que s'il ne demande pas de motif.
+// En règle 4, les règles n'ont rien recommandé : les deux boutons ont le même poids.
 import Badge from '../Badge.astro';
 import Icone from '../Icone.astro';
 import BadgePriorite from './BadgePriorite.astro';
 import BlocRegle from './BlocRegle.astro';
+import ChoixDecision from './ChoixDecision.astro';
 import ListeFaits from './ListeFaits.astro';
 import SaisieMotif from './SaisieMotif.astro';
 import type { Demande } from '../../lib/app/donnees';
 import { faitsDemande } from '../../lib/app/file';
-import { motifRequis } from '../../lib/app/journal';
+import { annonceMotif, motifRequis } from '../../lib/app/journal';
 import { euros } from '../../lib/simulateur';
 
 interface Props {
@@ -18,7 +20,8 @@ interface Props {
 }
 const { demande, masque } = Astro.props;
 const { decision: d, entites } = demande;
-const contredit = motifRequis(d.regle, 'Acceptée');
+const enAccent = !motifRequis(d.regle, 'Acceptée');
+const annonce = annonceMotif(d.regle, ['Acceptée', 'Refusée']);
 ---
 
 <section class="carte-app panneau-demande" data-panneau={demande.id} aria-labelledby={`titre-${demande.id}`} hidden={masque}>
@@ -58,12 +61,12 @@ const contredit = motifRequis(d.regle, 'Acceptée');
     )
   }
 
-  <div class="actions-app" data-choix-zone>
-    <button type="button" class:list={['bouton', contredit ? 'bouton--verre' : 'bouton--principal']} data-choix="Acceptée">
-      Accepter la commande{!contredit && <Icone nom="fleche" />}
+  <ChoixDecision id={demande.id} annonce={annonce}>
+    <button type="button" class:list={['bouton', enAccent ? 'bouton--principal' : 'bouton--verre']} data-choix="Acceptée" aria-describedby={`annonce-${demande.id}`}>
+      Accepter la commande{enAccent && <Icone nom="fleche" />}
     </button>
-    <button type="button" class="bouton bouton--verre" data-choix="Refusée">Refuser</button>
-  </div>
+    <button type="button" class="bouton bouton--verre" data-choix="Refusée" aria-describedby={`annonce-${demande.id}`}>Refuser</button>
+  </ChoixDecision>
   <SaisieMotif id={demande.id} />
 </section>
 

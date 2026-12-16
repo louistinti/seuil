@@ -1,4 +1,4 @@
-// Choix d'une décision dans un panneau : boutons, motif demandé si le choix contredit la règle, entrée au journal.
+// Choix d'une décision dans un panneau : boutons, motif demandé quand la politique l'exige, entrée au journal.
 // Partagé par la file des exceptions et la fiche client.
 import type { Resultat } from '../simulateur';
 import { typo } from '../typo';
@@ -12,11 +12,11 @@ const CONFIRMER: Record<Resultat, string> = {
   "Envoyée à l'analyste": "Confirmer l'envoi à l'analyste",
 };
 
-/** Pourquoi un motif est demandé : la phrase rappelle ce que la règle a établi. */
+/** Pourquoi un motif est demandé : la phrase rappelle ce que la règle a établi, ou qu'aucune n'a tranché. */
 function aide(id: string, choix: Resultat): string {
   const { decision: d } = demandeParId(id);
   const fin = "Votre motif sera inscrit au journal d'audit.";
-  if (d.regle === 4) return `Vous acceptez malgré une condition en cause : ${d.conditionsEchouees.join(', ').toLowerCase()}. ${fin}`;
+  if (d.regle === 4) return `Les règles n'ont pas tranché. En cause : ${d.conditionsEchouees.join(', ').toLowerCase()}. ${fin}`;
   if (d.regle === 3) return `Vous refusez un dépassement couvert par l'assurance-crédit, sans retard en cours. ${fin}`;
   return `Vous contredisez la règle ${d.regle}, qui donne « ${d.resultat} » et non « ${choix} ». ${fin}`;
 }

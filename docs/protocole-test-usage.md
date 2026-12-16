@@ -7,7 +7,7 @@ Prototype `/app` de Seuil. Données et entreprise fictives. Ce protocole est pr�
 1. La personne traite-t-elle toute la file sans aide ?
 2. Comprend-elle pourquoi les règles n'ont pas tranché ?
 3. Lit-elle les faits avant de décider, ou suit-elle le bouton le plus visible (biais d'automatisation) ?
-4. Le motif écrit est-il compris comme une trace utile, ou comme une formalité ?
+4. Le motif écrit, demandé pour toute décision que les règles n'ont pas tranchée (règle 4), est-il compris comme une trace utile ou comme une formalité ?
 
 ## Participants
 
@@ -70,11 +70,12 @@ Montrer le journal (`/app/journal`) :
 | Temps | De la fin de la consigne à « j'ai terminé » | en secondes, et par demande (heures du journal) |
 | Erreurs | Décision que la personne dit ensuite ne pas avoir voulue, ou action sur la mauvaise demande | nombre et description |
 | Lecture avant décision | La personne cite au moins un fait ou la règle avant de cliquer | oui ou non, par demande |
-| Décisions contre la règle, avec motif | Journal, filtre « Contre la règle » | nombre, et qualité du motif : précis, vague, remplissage |
-| Décisions contre la règle, abandonnées au motif | « Annuler » ou Échap dans la saisie du motif | nombre, et raison dite |
+| Motifs écrits | Journal | qualité : précis, vague, remplissage |
+| Décisions contre la règle | Journal, filtre « Contre la règle ». Dans cette file : un refus d'Orvelle | nombre, avec motif |
+| Décisions abandonnées au motif | « Annuler » ou Échap dans la saisie du motif | nombre, et raison dite |
 | Compréhension | Réponse à « pourquoi l'outil vous l'a-t-il envoyée ? » | juste, partielle, fausse |
 
-L'outil ne laisse pas passer une décision contre la règle sans motif : « sans motif » se lit donc dans les abandons et dans les motifs de remplissage (« ok ok ok ok »).
+L'outil ne laisse pas passer sans motif une décision contre la règle, ni une décision en règle 4 : « sans motif » se lit donc dans les abandons et dans les motifs de remplissage (« ok ok ok ok »).
 
 ## Grille par participant
 
@@ -93,6 +94,7 @@ Participant (code, pas de nom) : . Fonction : . Appareil : . File terminée : ou
 
 - Un problème vu chez 2 personnes ou plus est à corriger avant d'ajouter quoi que ce soit.
 - Si une personne accepte Orvelle sans citer un fait, revoir le bouton « Accepter » en accent de la règle 3.
+- Si une personne change de choix pour éviter d'écrire, le motif pèse sur la décision : revoir où il est demandé.
 - Si les motifs sont du remplissage, la demande de motif gêne sans protéger : revoir sa place ou sa question avant d'allonger le minimum.
 - Écrire séparément ce qui a été observé et ce qu'on en déduit.
 

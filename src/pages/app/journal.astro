@@ -68,7 +68,7 @@ const filtres = [
       return noeud;
     }
     champ('titre').textContent = `${e.client}, commande de ${euros(e.montant)}`;
-    champ('recommandation').append(badge(e.recommandation));
+    champ('recommandation').append(e.recommandation ? badge(e.recommandation) : "Aucune, les règles n'ont pas tranché");
     champ('decision').append(badge(e.decision));
     champ('regle').textContent = [e.regle === 4 ? 'Par défaut' : `Règle ${e.regle}`, ...e.conditions].join('. ');
     champ('bloc-motif').hidden = !e.motif;

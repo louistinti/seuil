@@ -1,15 +1,17 @@
 ---
 // Fiche client : les chiffres, l'historique, et la décision recommandée avec ses vérifications.
-// Tout résultat vient de decider() ; « Confirmer » suit la règle, « Envoyer à l'analyste » la contredit et demande un motif.
+// Tout résultat vient de decider() ; « Confirmer » suit la règle, « Envoyer à l'analyste » demande un motif, annoncé avant le clic.
 import App from '../../../layouts/App.astro';
 import Badge from '../../../components/Badge.astro';
 import Etiquette from '../../../components/Etiquette.astro';
 import Icone from '../../../components/Icone.astro';
 import BlocRegle from '../../../components/app/BlocRegle.astro';
+import ChoixDecision from '../../../components/app/ChoixDecision.astro';
 import CarteChiffre from '../../../components/app/CarteChiffre.astro';
 import ListeFaits from '../../../components/app/ListeFaits.astro';
 import SaisieMotif from '../../../components/app/SaisieMotif.astro';
 import { demandeParId, fiches } from '../../../lib/app/donnees';
+import { annonceMotif } from '../../../lib/app/journal';
 import { chiffresClient, verdict, verifications } from '../../../lib/app/fiche';
 import { euros } from '../../../lib/simulateur';
 
@@ -123,16 +125,16 @@ const totalFactures = fiche.factures_ouvertes.reduce((s, f) => s + f.montant, 0)
             ))
           }
         </ul>
-        <div class="actions-app" data-choix-zone>
+        <ChoixDecision id={demande.id} annonce={annonceMotif(d.regle, [d.resultat, "Envoyée à l'analyste"])}>
           <button type="button" class="bouton bouton--principal bouton--compact" data-choix={d.resultat}>Confirmer<Icone nom="fleche" /></button>
           {
             d.resultat !== "Envoyée à l'analyste" && (
-              <button type="button" class="bouton bouton--verre bouton--compact" data-choix="Envoyée à l'analyste">
+              <button type="button" class="bouton bouton--verre bouton--compact" data-choix="Envoyée à l'analyste" aria-describedby={`annonce-${demande.id}`}>
                 Envoyer à l'analyste
               </button>
             )
           }
-        </div>
+        </ChoixDecision>
         <SaisieMotif id={demande.id} />
         <div class="suite" data-suite hidden>
           <p class="petit" tabindex="-1" data-focus data-suite-texte></p>

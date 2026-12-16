@@ -39,7 +39,7 @@ function entreeLisible(e: unknown): e is Entree {
   const x = e as Record<string, unknown>;
   if (!texte(x.id) || !texte(x.auteur) || !texte(x.quand) || Number.isNaN(Date.parse(x.quand))) return false;
   if (x.type === 'regle') return texte(x.action) && texte(x.texte);
-  return x.type === 'decision' && texte(x.demande) && texte(x.client) && resultat(x.decision) && resultat(x.recommandation)
+  return x.type === 'decision' && texte(x.demande) && texte(x.client) && resultat(x.decision) && (x.recommandation === null || resultat(x.recommandation))
     && typeof x.montant === 'number' && [1, 2, 3, 4].includes(x.regle as number) && Array.isArray(x.conditions)
     && (x.motif === null || texte(x.motif));
 }

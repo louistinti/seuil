@@ -265,7 +265,7 @@ Composants ajoutés pour le prototype. Code dans `src/components/app/`, styles p
 ### Panneau de demande
 - **Variantes.** Client seul, groupe (encours par entité), demande renvoyée depuis la fiche client (résultat des règles et motif du renvoi).
 - **États.** Défaut : dessiné. Saisie du motif : à dériver (voir Saisie de motif). Masqué quand une autre demande est sélectionnée.
-- **Règle d'usage.** Les faits et la règle précèdent les boutons. « Accepter la commande » est en accent seulement si ce choix ne contredit pas la règle : en règle 4, les deux boutons ont le même poids.
+- **Règle d'usage.** Les faits et la règle précèdent les boutons. « Accepter la commande » est en accent seulement si ce choix ne demande pas de motif. En règle 4, les règles n'ont rien recommandé : les deux boutons ont le même poids. Une phrase reliée aux boutons annonce, avant le clic, quand un motif sera demandé.
 - **Comportement.** À la sélection, le focus va sur le titre et une zone `aria-live="polite"` annonce la demande. Après une décision, il va sur la demande suivante, ou sur l'état vide.
 - **Tokens.** Ceux de Carte de chiffre, Bloc règle et Bouton, `--title-md-*`, `--space-250`.
 - **Sections.** File des exceptions.
@@ -273,14 +273,14 @@ Composants ajoutés pour le prototype. Code dans `src/components/app/`, styles p
 ### Saisie de motif
 - **Variantes.** Une seule : phrase qui rappelle ce que la règle a établi, champ de 3 lignes, bouton de confirmation et « Annuler ».
 - **États.** Défaut, focus, erreur : ceux du Champ texte. Erreur : « Écrivez un motif d'au moins 10 caractères. », `role="alert"`, focus rendu au champ. Désactivé : sans objet, le bouton reste actif et l'erreur explique.
-- **Comportement.** Remplace les deux boutons quand le choix contredit la règle. Échap ou « Annuler » rend le focus au bouton d'origine.
+- **Comportement.** Remplace les boutons quand la politique demande un motif : choix contre la règle, ou tout choix en règle 4. Échap ou « Annuler » rend le focus au bouton d'origine.
 - **Tokens.** `--color-bg-subtle`, `--color-border-strong`, `--color-text-primary`, `--color-state-refused-text`, `--radius-md`, `--text-sm-*`, `--text-xs-*`, `--space-100`, `--space-150`, `--space-200`.
 - **Sections.** File des exceptions, fiche client.
 
 ### Entrée de journal
 - **Variantes.** Décision (recommandation des règles, règle citée et conditions, décision prise, motif), action sur une règle (brouillon enregistré, validation demandée, règle en toutes lettres).
 - **États.** Statique : une entrée ne se modifie pas. État vide du journal : phrase et lien vers la file.
-- **Contenu.** Toujours qui et quand. Le titre du motif dit si la décision va contre la règle.
+- **Contenu.** Toujours qui et quand. En règle 4, la recommandation est « Aucune, les règles n'ont pas tranché ». Le titre du motif dit si la décision va contre la règle.
 - **Tokens.** Ceux de Carte de chiffre et de Badge d'état, `--text-sm-*`, `--text-xs-*`, `--color-text-secondary`, `--space-200`, `--space-300`.
 - **Sections.** Journal d'audit.
 

@@ -72,8 +72,18 @@
       "informations_legales": { "procedure_collective": "Aucune", "comptes_annuels": "Déposés" }
     }
   },
+  "politique": {
+    "note": "Choix de l'analyste qui demandent un motif écrit, par règle. Défini ici seulement, décrit dans docs/politique-credit.md.",
+    "motif_requis": {
+      "1": ["Acceptée", "Envoyée à l'analyste"],
+      "2": ["Refusée", "Envoyée à l'analyste"],
+      "3": ["Refusée"],
+      "4": ["Acceptée", "Refusée"]
+    }
+  },
   "regle_en_modification": {
     "ordre": 2,
+    "position_test": 2,
     "resultat": "Acceptée",
     "conditions": [
       { "mesure": "total", "comparaison": "au_plus", "seuil": "limite" },

@@ -44,30 +44,56 @@ test.describe('file des exceptions', () => {
     expect(await axe(page)).toEqual([]);
   });
 
-  test('accepter malgré une condition en cause demande un motif, gardé au journal', async ({ page }) => {
+  for (const { bouton, confirmer, decision } of [
+    { bouton: 'Accepter la commande', confirmer: "Confirmer l'acceptation", decision: 'Acceptée' },
+    { bouton: 'Refuser', confirmer: 'Confirmer le refus', decision: 'Refusée' },
+  ]) {
+    test(`règle 4, « ${bouton} » : motif annoncé, exigé, puis gardé au journal sans recommandation`, async ({ page }) => {
+      await page.goto('/app/exceptions');
+      await ouvrir(page, 'Fonderie Brévanne');
+      // Aucun des deux choix n'est mis en avant, et le motif est annoncé avant le clic.
+      await expect(panneau(page).locator('[data-choix-zone] .bouton--principal')).toHaveCount(0);
+      const choix = panneau(page).getByRole('button', { name: bouton });
+      await expect(choix).toHaveAccessibleDescription("Les règles n'ont pas tranché. Un motif écrit sera demandé, que vous acceptiez ou refusiez.");
+      await choix.click();
+      const champ = panneau(page).getByLabel('Motif de votre décision');
+      await expect(champ).toBeFocused();
+      await expect(panneau(page)).toContainText('retard en cours de 41 jours');
+      expect(await axe(page)).toEqual([]);
+
+      // Sans motif, rien n'est décidé ; l'erreur est reliée au champ.
+      await panneau(page).getByRole('button', { name: confirmer }).click();
+      await expect(panneau(page).getByRole('alert')).toContainText("Écrivez un motif d'au moins 10 caractères.");
+      await expect(champ).toHaveAttribute('aria-invalid', 'true');
+      await expect(champ).toHaveAccessibleDescription(/Écrivez un motif d'au moins 10 caractères\./);
+      await expect(champ).toBeFocused();
+      expect(await compteurs(page)).toEqual(['3', '2', '1']);
+
+      await champ.fill(MOTIF);
+      await expect(champ).not.toHaveAttribute('aria-invalid');
+      await panneau(page).getByRole('button', { name: confirmer }).click();
+      expect(await compteurs(page)).toEqual(['2', '1', '1']);
+
+      await page.goto('/app/journal');
+      const entree = page.getByRole('listitem').filter({ hasText: 'Fonderie Brévanne' });
+      await expect(entree).toContainText(MOTIF);
+      await expect(entree).toContainText("Aucune, les règles n'ont pas tranché");
+      await expect(entree).toContainText(decision);
+      await page.getByRole('button', { name: /^Contre la règle/ }).click();
+      await expect(entree).toHaveCount(0);
+    });
+  }
+
+  test('règle 3 : motif annoncé et exigé pour refuser seulement, filtré « Contre la règle »', async ({ page }) => {
     await page.goto('/app/exceptions');
-    await ouvrir(page, 'Fonderie Brévanne');
-    await panneau(page).getByRole('button', { name: 'Accepter la commande' }).click();
-    const champ = panneau(page).getByLabel('Motif de votre décision');
-    await expect(champ).toBeFocused();
-    await expect(panneau(page)).toContainText('retard en cours de 41 jours');
-    expect(await axe(page)).toEqual([]);
-
-    // Sans motif, rien n'est décidé.
-    await panneau(page).getByRole('button', { name: "Confirmer l'acceptation" }).click();
-    await expect(panneau(page).getByRole('alert')).toContainText("Écrivez un motif d'au moins 10 caractères.");
-    await expect(champ).toHaveAttribute('aria-invalid', 'true');
-    await expect(champ).toBeFocused();
-    expect(await compteurs(page)).toEqual(['3', '2', '1']);
-
-    await champ.fill(MOTIF);
-    await expect(champ).not.toHaveAttribute('aria-invalid');
-    await panneau(page).getByRole('button', { name: "Confirmer l'acceptation" }).click();
-    expect(await compteurs(page)).toEqual(['2', '1', '1']);
-
+    await ouvrir(page, 'Groupe Orvelle');
+    await expect(panneau(page)).toContainText('Un motif écrit sera demandé si vous refusez : le dépassement est couvert, sans retard en cours.');
+    await panneau(page).getByRole('button', { name: 'Refuser' }).click();
+    await panneau(page).getByLabel('Motif de votre décision').fill(MOTIF);
+    await panneau(page).getByRole('button', { name: 'Confirmer le refus' }).click();
     await page.goto('/app/journal');
     await page.getByRole('button', { name: /^Contre la règle/ }).click();
-    await expect(page.getByRole('listitem').filter({ hasText: 'Fonderie Brévanne' })).toContainText(MOTIF);
+    await expect(page.getByRole('listitem').filter({ hasText: 'Groupe Orvelle' })).toContainText(MOTIF);
   });
 
   test('Échap abandonne le motif et rend le focus au bouton', async ({ page }) => {
@@ -104,6 +130,8 @@ test.describe('file des exceptions', () => {
     for (const client of ['Fonderie Brévanne', 'Scierie du Haut-Lauzet']) {
       await ouvrir(page, client);
       await panneau(page).getByRole('button', { name: 'Refuser' }).click();
+      await panneau(page).getByLabel('Motif de votre décision').fill(MOTIF);
+      await panneau(page).getByRole('button', { name: 'Confirmer le refus' }).click();
     }
     await panneau(page).getByRole('button', { name: 'Accepter la commande' }).click();
     await expect(page.getByRole('heading', { name: 'Toutes les demandes sont traitées.' })).toBeFocused();

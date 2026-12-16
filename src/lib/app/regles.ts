@@ -7,6 +7,9 @@ import { clients, decider, euros, regles, seuils, type Decision, type NumeroRegl
 
 const INSECABLE = ' ';
 export const ORDRE_BROUILLON = data.regle_en_modification.ordre as NumeroRegle;
+/** 2 : le brouillon remplace la règle 2, à sa place. 1 : il passe avant les 4 règles publiées, comme dans le rédacteur de la page Produit. */
+export type PositionTest = 1 | 2;
+export const POSITION_TEST = data.regle_en_modification.position_test as PositionTest;
 
 /** La règle 2 publiée, écrite avec le vocabulaire du rédacteur. Un test vérifie qu'elle décide comme le moteur. */
 export const reglePubliee: RegleBrouillon = {
@@ -73,13 +76,16 @@ export function blocsLecture(ordre: NumeroRegle): MotRegle[] {
 }
 
 /**
- * Règle qui décide quand la règle 2 est remplacée, à sa place, par le brouillon.
- * Un refus de la règle 1 passe avant. Si la règle 2 publiée acceptait et que le brouillon ne correspond plus,
+ * Règle qui décide avec le brouillon, selon sa position.
+ * En position 1, il tranche avant tout ; sinon, les règles publiées s'appliquent telles quelles.
+ * En position 2, il remplace la règle 2. Un refus de la règle 1 passe avant. Si la règle 2 publiée acceptait et que le brouillon ne correspond plus,
  * la commande est dans la limite : la règle 3 (au-delà de la limite) ne peut pas correspondre, c'est donc la règle 4.
  */
-export function regleAvecBrouillon(brouillon: RegleBrouillon, d: Decision): NumeroRegle {
+export function regleAvecBrouillon(brouillon: RegleBrouillon, d: Decision, position: PositionTest = POSITION_TEST): NumeroRegle {
+  const correspond = regleVraie(brouillon, d.client, d.total);
+  if (position === 1) return correspond ? ORDRE_BROUILLON : d.regle;
   if (d.regle === 1) return 1;
-  if (regleVraie(brouillon, d.client, d.total)) return ORDRE_BROUILLON;
+  if (correspond) return ORDRE_BROUILLON;
   return d.regle === ORDRE_BROUILLON ? 4 : d.regle;
 }
 
@@ -98,10 +104,10 @@ export interface LigneBrouillon {
 
 const commandes = redacteur.commandes_test as Record<string, number>;
 
-export function testerBrouillon(brouillon: RegleBrouillon): LigneBrouillon[] {
+export function testerBrouillon(brouillon: RegleBrouillon, position: PositionTest = POSITION_TEST): LigneBrouillon[] {
   return clients.map((client) => {
     const d = decider(client, commandes[client.id]);
-    const n = regleAvecBrouillon(brouillon, d);
+    const n = regleAvecBrouillon(brouillon, d, position);
     return {
       id: client.id,
       client: client.nom,
