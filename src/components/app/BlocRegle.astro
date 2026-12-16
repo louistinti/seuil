@@ -1,0 +1,63 @@
+---
+// Bloc règle : la règle qui a décidé, son libellé exact et les conditions en cause. Tout vient de decider().
+import type { Decision } from '../../lib/simulateur';
+import { conditionEnCause, nomRegle } from '../../lib/simulateur-affichage';
+import { typo } from '../../lib/typo';
+
+interface Props {
+  decision: Decision;
+}
+const { decision: d } = Astro.props;
+---
+
+<div class="bloc-regle">
+  <span class="numero">{nomRegle(d)}</span>
+  <div class="corps">
+    <p>{typo(d.libelle)}</p>
+    {
+      d.conditionsEchouees.length > 0 && (
+        <ul class="conditions chiffres">
+          {d.conditionsEchouees.map((c) => (
+            <li>{typo(conditionEnCause(c))}</li>
+          ))}
+        </ul>
+      )
+    }
+  </div>
+</div>
+
+<style>
+  .bloc-regle {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-050) var(--space-150);
+    padding: var(--space-150) var(--space-200);
+    border-radius: var(--radius-md);
+    border: 1px dashed var(--color-border-strong);
+    color: var(--color-text-secondary);
+    font-size: var(--text-sm-size);
+    line-height: var(--text-sm-line);
+  }
+
+  .numero {
+    color: var(--color-accent-text);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .corps {
+    flex: 1 1 200px;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-100);
+  }
+
+  .conditions {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-050);
+    padding: 0;
+    list-style: none;
+    color: var(--color-text-primary);
+  }
+</style>

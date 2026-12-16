@@ -1,0 +1,25 @@
+---
+// Erreur de données : ce qui s'est passé, ce qui n'est pas perdu, comment repartir. Simulée par ?etat=erreur.
+import Icone from '../Icone.astro';
+
+interface Props {
+  chemin: string;
+}
+const { chemin } = Astro.props;
+---
+
+<div class="vide-app erreur-app" role="alert">
+  <p class="erreur-titre"><Icone nom="alerte" />Les données n'ont pas pu être chargées.</p>
+  <p class="texte-secondaire petit">Vos décisions déjà inscrites au journal sont conservées. Cette erreur est simulée pour la démonstration.</p>
+  <a class="bouton bouton--secondaire" href={chemin}>Réessayer</a>
+</div>
+
+<style>
+  .erreur-titre {
+    display: flex;
+    align-items: center;
+    gap: var(--space-100);
+    color: var(--color-state-refused-text);
+    font-weight: 600;
+  }
+</style>

@@ -1,0 +1,76 @@
+---
+// Squelette de chargement : la forme du contenu attendu, sans texte ni donnée. Annoncé une seule fois, en texte.
+interface Props {
+  lignes?: number;
+}
+const { lignes = 3 } = Astro.props;
+---
+
+<div role="status">
+  <p class="sr-only">Chargement des données.</p>
+  <div class="colonnes-app" aria-hidden="true">
+    <div class="carte-app">
+      {
+        Array.from({ length: lignes }, () => (
+          <div class="ligne">
+            <span class="barre-vide barre-vide--longue" />
+            <span class="barre-vide" />
+          </div>
+        ))
+      }
+    </div>
+    <div class="carte-app">
+      <span class="barre-vide"></span>
+      <span class="barre-vide barre-vide--titre"></span>
+      <span class="barre-vide barre-vide--longue"></span>
+      <span class="barre-vide barre-vide--longue"></span>
+      <span class="barre-vide barre-vide--bouton"></span>
+    </div>
+  </div>
+</div>
+
+<style>
+  .ligne {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-300);
+    min-height: var(--space-800);
+  }
+
+  .barre-vide {
+    display: block;
+    width: 30%;
+    height: var(--space-200);
+    border-radius: var(--radius-sm);
+    background: var(--color-bg-subtle);
+    animation: attente 1.6s ease-in-out infinite;
+  }
+
+  .barre-vide--longue {
+    width: 55%;
+  }
+
+  .barre-vide--titre {
+    width: 70%;
+    height: var(--space-400);
+  }
+
+  .barre-vide--bouton {
+    width: 100%;
+    height: var(--space-600);
+    border-radius: var(--radius-full);
+  }
+
+  @keyframes attente {
+    50% {
+      opacity: 0.5;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .barre-vide {
+      animation: none;
+    }
+  }
+</style>

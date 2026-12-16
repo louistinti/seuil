@@ -1,0 +1,117 @@
+---
+// Entrée du journal d'audit, dans un <template> cloné par le script de la page (src/pages/app/journal.astro).
+// Deux variantes : décision sur une demande, action sur une règle.
+interface Props {
+  variante: 'decision' | 'regle';
+}
+const { variante } = Astro.props;
+---
+
+<template data-modele={variante}>
+  <li class="carte-app entree">
+    <div class="qui-quand">
+      <p class="auteur" data-champ="auteur"></p>
+      <time class="texte-secondaire petit" data-champ="quand"></time>
+    </div>
+    <div class="objet">
+      <h2 class="titre-app" data-champ="titre"></h2>
+      {
+        variante === 'decision' ? (
+          <dl>
+            <div>
+              <dt>Recommandation des règles</dt>
+              <dd class="resultat" data-champ="recommandation" />
+            </div>
+            <div>
+              <dt>Règle citée</dt>
+              <dd class="chiffres" data-champ="regle" />
+            </div>
+            <div>
+              <dt>Décision prise</dt>
+              <dd class="resultat" data-champ="decision" />
+            </div>
+            <div data-champ="bloc-motif">
+              <dt data-champ="motif-titre" />
+              <dd data-champ="motif" />
+            </div>
+          </dl>
+        ) : (
+          <p class="petit" data-champ="texte" />
+        )
+      }
+    </div>
+  </li>
+</template>
+
+<style>
+  .entree {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+    gap: var(--space-300);
+  }
+
+  .qui-quand {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-050);
+  }
+
+  .auteur {
+    font-size: var(--text-sm-size);
+    line-height: var(--text-md-line);
+    font-weight: 500;
+  }
+
+  .objet {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-200);
+    min-width: 0;
+  }
+
+  dl {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-200) var(--space-300);
+    margin: 0;
+    font-size: var(--text-sm-size);
+    line-height: var(--text-sm-line);
+  }
+
+  dl div {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-050);
+  }
+
+  dl div:last-child {
+    grid-column: 1 / -1;
+  }
+
+  dt {
+    color: var(--color-text-secondary);
+    font-size: var(--text-xs-size);
+    line-height: var(--text-xs-line);
+    font-weight: 600;
+  }
+
+  dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .resultat {
+    display: flex;
+  }
+
+  @media (max-width: 1023px) {
+    .entree,
+    dl {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .entree {
+      gap: var(--space-150);
+    }
+  }
+</style>

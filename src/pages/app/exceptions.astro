@@ -1,0 +1,322 @@
+---
+// File des exceptions : les demandes que les règles n'ont pas tranchées. Rendu serveur de l'état initial,
+// puis mise à jour par le script à partir du journal. Aucune règle de décision ici.
+import App from '../../layouts/App.astro';
+import Bouton from '../../components/Bouton.astro';
+import LigneDemande from '../../components/app/LigneDemande.astro';
+import PanneauDemande from '../../components/app/PanneauDemande.astro';
+import { demandes, fiches } from '../../lib/app/donnees';
+import { compteurs, file, resumeFile, tauxBoutEnBout } from '../../lib/app/file';
+
+const enFile = file([]);
+const selection = enFile[0].id;
+const n = compteurs(enFile);
+const taux = tauxBoutEnBout([]);
+// Les demandes que les règles ont tranchées n'entrent dans la file que si une personne les renvoie depuis la fiche.
+const renvoyables = demandes.filter((d) => !enFile.includes(d) && Object.values(fiches).some((f) => f.demande === d.id));
+const toutes = [...enFile, ...renvoyables];
+const presente = (id: string) => enFile.some((d) => d.id === id);
+const filtres = [
+  { cle: 'toutes', libelle: 'Toutes', nombre: n.toutes },
+  { cle: 'haute', libelle: 'Priorité haute', nombre: n.haute },
+  { cle: 'groupes', libelle: 'Groupes', nombre: n.groupes },
+];
+---
+
+<App titre="File des exceptions" description="Les demandes de crédit que les règles n'ont pas tranchées. Données fictives." ecran="exceptions">
+  <p slot="sous-titre" class="texte-secondaire" data-resume>{resumeFile(enFile, [])}</p>
+  <div slot="actions" class="taux">
+    <dl>
+      <dt>Traitement de bout en bout</dt>
+      <dd class="chiffres valeur" data-taux>{taux.affichage}</dd>
+    </dl>
+    <p class="formule chiffres">
+      Demandes tranchées par les règles 1 et 2 ÷ demandes reçues : <span data-tranchees>{taux.tranchees}</span> ÷ {taux.recues}. Chiffre fictif.
+    </p>
+  </div>
+
+  <p class="sr-only" aria-live="polite" data-annonce></p>
+
+  <div class="barre-filtres">
+    <div class="chips-app" role="group" aria-label="Filtrer la file">
+      {
+        filtres.map((f, i) => (
+          <button type="button" class="chip-app" data-filtre={f.cle} aria-pressed={i === 0 ? 'true' : 'false'}>
+            {f.libelle}
+            <span class="chiffres nombre" data-nombre={f.cle}>{f.nombre}</span>
+          </button>
+        ))
+      }
+    </div>
+    <p class="texte-secondaire petit">Tri : priorité, puis montant</p>
+  </div>
+
+  <div class="colonnes-app" data-file>
+    <div class="carte-app carte-file" data-liste>
+      <table role="table">
+        <caption class="sr-only">Demandes en attente d'une décision. Choisissez un client pour voir sa demande.</caption>
+        <thead role="rowgroup">
+          <tr role="row">
+            <th role="columnheader" scope="col">Client et motif</th>
+            <th role="columnheader" scope="col">Commande</th>
+            <th role="columnheader" scope="col">Après commande / limite</th>
+            <th role="columnheader" scope="col">Échéance</th>
+          </tr>
+        </thead>
+        <tbody role="rowgroup">
+          {toutes.map((d) => <LigneDemande demande={d} selectionnee={d.id === selection} masquee={!presente(d.id)} />)}
+        </tbody>
+      </table>
+    </div>
+    <div data-panneaux>
+      {toutes.map((d) => <PanneauDemande demande={d} masque={d.id !== selection} />)}
+    </div>
+  </div>
+
+  <div class="vide-app" data-sans-resultat hidden>
+    <h2 class="titre-app" tabindex="-1" data-focus data-sans-resultat-texte></h2>
+    <a class="lien-app" href="/app/clients/valdorre" data-fiche hidden>Voir la fiche de Menuiseries Valdorre</a>
+    <button type="button" class="bouton bouton--secondaire" data-tout-voir>Voir toute la file</button>
+  </div>
+
+  <div class="vide-app" data-vide hidden>
+    <h2 class="titre-app" tabindex="-1" data-focus>Toutes les demandes sont traitées.</h2>
+    <p class="texte-secondaire petit">Chaque décision est au journal, avec sa règle et son motif.</p>
+    <Bouton lien={{ libelle: 'Voir le journal', href: '/app/journal' }} />
+  </div>
+</App>
+
+<script>
+  import { brancherDecision } from '../../lib/app/decision-dom';
+  import { demandeParId } from '../../lib/app/donnees';
+  import { annoncer } from '../../lib/app/dom';
+  import { compteurs, correspond, file, resumeFile, tauxBoutEnBout, trouve, type Filtre } from '../../lib/app/file';
+  import { derniereDecision, type EntreeDecision } from '../../lib/app/journal';
+  import { lireEtat, suivre } from '../../lib/app/stockage';
+  import { euros } from '../../lib/simulateur';
+  import { nomRegle } from '../../lib/simulateur-affichage';
+
+  const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector<T>(s)!;
+  const tous = (s: string) => [...document.querySelectorAll<HTMLElement>(s)];
+  const recherche = $<HTMLInputElement>('#recherche-client');
+  const chips = tous('[data-filtre]');
+  const panneaux = tous('[data-panneau]');
+
+  let filtre: Filtre = 'toutes';
+  let selection = panneaux.find((p) => !p.hidden)!.dataset.panneau!;
+  recherche.value = new URLSearchParams(location.search).get('client') ?? '';
+
+  const visibles = () => file(lireEtat().journal).filter((d) => correspond(d, filtre) && trouve(d.client.nom, recherche.value));
+
+  const afficher = () => {
+    const { journal } = lireEtat();
+    const enFile = file(journal);
+    const montrees = visibles();
+    if (!montrees.some((d) => d.id === selection)) selection = montrees[0]?.id ?? selection;
+
+    for (const ligne of tous('[data-ligne]')) {
+      const id = ligne.dataset.ligne!;
+      ligne.hidden = !montrees.some((d) => d.id === id);
+      const bouton = ligne.querySelector('button')!;
+      if (id === selection) bouton.setAttribute('aria-current', 'true');
+      else bouton.removeAttribute('aria-current');
+    }
+    for (const p of panneaux) {
+      const id = p.dataset.panneau!;
+      p.hidden = id !== selection;
+      const renvoi = derniereDecision(journal, id);
+      const texte = p.querySelector<HTMLElement>('[data-renvoi]');
+      if (texte && renvoi) texte.textContent = `Renvoyée par ${renvoi.auteur} : « ${renvoi.motif} »`;
+    }
+
+    const n = compteurs(enFile);
+    for (const e of tous('[data-nombre]')) e.textContent = String(n[e.dataset.nombre as Filtre]);
+    for (const c of chips) c.setAttribute('aria-pressed', String(c.dataset.filtre === filtre));
+    $('[data-resume]').textContent = resumeFile(enFile, journal);
+    const taux = tauxBoutEnBout(journal);
+    $('[data-taux]').textContent = taux.affichage;
+    $('[data-tranchees]').textContent = String(taux.tranchees);
+
+    const saisie = recherche.value.trim();
+    $('[data-vide]').hidden = enFile.length > 0;
+    $('[data-file]').hidden = montrees.length === 0;
+    $('[data-sans-resultat]').hidden = enFile.length === 0 || montrees.length > 0;
+    $('[data-sans-resultat-texte]').textContent = saisie
+      ? `Aucune demande en attente pour « ${saisie} ».`
+      : 'Aucune demande ne correspond à ce filtre.';
+    $('[data-fiche]').hidden = !saisie || !trouve('Menuiseries Valdorre', saisie);
+  };
+
+  /** Titre de ce qui est affiché : le panneau, ou l'état vide. Le focus y va après une action. */
+  const viserTitre = () => tous('[data-focus]').find((t) => t.offsetParent !== null)?.focus();
+
+  const ouvrir = (id: string) => {
+    selection = id;
+    afficher();
+    const d = demandeParId(id);
+    $('[data-annonce]').textContent = `Demande sélectionnée : ${d.client.nom}, commande de ${euros(d.montant)}, ${nomRegle(d.decision).toLowerCase()}.`;
+    viserTitre();
+  };
+
+  document.addEventListener('click', (e) => {
+    const cible = (e.target as HTMLElement).closest<HTMLElement>('[data-ouvrir], [data-filtre], [data-tout-voir]');
+    if (!cible) return;
+    if (cible.dataset.ouvrir) {
+      ouvrir(cible.dataset.ouvrir);
+      return;
+    }
+    if (cible.dataset.filtre) filtre = cible.dataset.filtre as Filtre;
+    else {
+      filtre = 'toutes';
+      recherche.value = '';
+    }
+    afficher();
+    const n = visibles().length;
+    $('[data-annonce]').textContent = `${n} demande${n > 1 ? 's' : ''} affichée${n > 1 ? 's' : ''}.`;
+    if ('toutVoir' in cible.dataset) chips[0].focus();
+  });
+
+  recherche.addEventListener('input', () => {
+    afficher();
+    const n = visibles().length;
+    $('[data-annonce]').textContent = `${n} demande${n > 1 ? 's' : ''} affichée${n > 1 ? 's' : ''}.`;
+  });
+  recherche.form!.addEventListener('submit', (e) => {
+    e.preventDefault();
+    viserTitre();
+  });
+
+  const apres = (entree: EntreeDecision) => {
+    annoncer(
+      `Commande de ${entree.client} ${entree.decision === 'Acceptée' ? 'acceptée' : 'refusée'}, décision inscrite au journal. Démonstration : rien n'est envoyé.`,
+      'coche',
+    );
+    viserTitre();
+  };
+  for (const p of panneaux) brancherDecision(p, p.dataset.panneau!, apres);
+
+  suivre(afficher);
+</script>
+
+<style>
+  .taux {
+    display: flex;
+    align-items: center;
+    gap: var(--space-100) var(--space-300);
+    margin: 0;
+  }
+
+  .taux dl {
+    margin: 0;
+  }
+
+  .taux dt,
+  .formule {
+    color: var(--color-text-secondary);
+    font-size: var(--text-xs-size);
+    line-height: var(--text-xs-line);
+    font-weight: 400;
+  }
+
+  .taux dt {
+    white-space: nowrap;
+  }
+
+  .taux dd {
+    margin: 0;
+  }
+
+  .formule {
+    max-width: 36ch;
+  }
+
+  .valeur {
+    font-size: var(--figure-md-size);
+    line-height: var(--figure-md-line);
+    font-weight: var(--figure-md-weight);
+  }
+
+  .barre-filtres {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-100) var(--space-300);
+    margin-bottom: var(--space-300);
+  }
+
+  .nombre {
+    opacity: 0.8;
+  }
+
+  .carte-file {
+    --colonnes-file: minmax(0, 1.9fr) minmax(0, 0.8fr) minmax(0, 1.5fr) minmax(0, 1.2fr);
+    padding: var(--space-200);
+  }
+
+  table,
+  thead,
+  tbody {
+    display: block;
+  }
+
+  thead tr {
+    display: grid;
+    grid-template-columns: var(--colonnes-file);
+    align-items: center;
+    gap: var(--space-200);
+    height: var(--space-500);
+    padding: 0 var(--space-200);
+    border-bottom: 1px solid var(--color-border-default);
+    color: var(--color-text-secondary);
+    font-size: var(--text-xs-size);
+    line-height: var(--text-xs-line);
+  }
+
+  thead th {
+    padding: 0;
+    font-weight: 600;
+    text-align: right;
+  }
+
+  thead th:first-child {
+    text-align: left;
+  }
+
+  tbody {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-100);
+    padding-top: var(--space-100);
+  }
+
+  @media (max-width: 767px) {
+    .taux {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .barre-filtres {
+      margin-bottom: var(--space-200);
+    }
+
+    .carte-file {
+      padding: 0;
+      border: 0;
+      background: transparent;
+    }
+
+    /* Cartes empilées : les en-têtes de colonne sont lus avec chaque cellule, et répétés en libellé visible. */
+    thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+    }
+
+    tbody {
+      padding-top: 0;
+    }
+  }
+</style>

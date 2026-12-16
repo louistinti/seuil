@@ -1,0 +1,119 @@
+---
+// Navigation latérale du produit. Desktop : colonne d'icônes, le nom apparaît au survol et au focus.
+// Mobile (non dessiné) : barre basse, icône et libellé toujours visibles.
+import Icone from '../Icone.astro';
+import { ENTREES, type EcranApp } from '../../lib/app/navigation';
+
+interface Props {
+  courant: EcranApp;
+}
+const { courant } = Astro.props;
+---
+
+<nav class="nav-app" aria-label="Produit">
+  <ul>
+    {
+      ENTREES.map((e) => (
+        <li>
+          <a href={e.href} aria-current={e.cle === courant ? 'page' : undefined}>
+            <Icone nom={e.icone} taille={18} />
+            <span class="nav-libelle">{e.libelle}</span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</nav>
+
+<style>
+  ul {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-150);
+    padding: 0;
+    list-style: none;
+  }
+
+  a {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--space-600);
+    height: var(--space-600);
+    border-radius: var(--radius-full);
+    border: 1px solid var(--color-border-glass);
+    background: var(--color-bg-glass);
+    text-decoration: none;
+  }
+
+  a:hover {
+    background: var(--color-bg-subtle);
+  }
+
+  a[aria-current='page'] {
+    background: var(--color-text-primary);
+    border-color: var(--color-text-primary);
+    color: var(--color-bg-page);
+  }
+
+  .nav-libelle {
+    font-size: var(--text-xs-size);
+    line-height: var(--text-xs-line);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  /* Desktop : le nom reste lu par les lecteurs d'écran, il n'est visible qu'au survol et au focus. */
+  @media (min-width: 768px) {
+    .nav-app {
+      position: sticky;
+      top: var(--space-300);
+    }
+
+    .nav-libelle {
+      position: absolute;
+      left: calc(100% + var(--space-100));
+      z-index: 2;
+      padding: var(--space-100) var(--space-150);
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--color-border-strong);
+      background: var(--color-bg-surface);
+      color: var(--color-text-primary);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    a:hover .nav-libelle,
+    a:focus-visible .nav-libelle {
+      opacity: 1;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .nav-app {
+      position: fixed;
+      inset: auto 0 0;
+      z-index: 5;
+      padding: var(--space-100) var(--grid-mobile-margin) calc(var(--space-100) + env(safe-area-inset-bottom, 0px));
+      border-top: 1px solid var(--color-border-default);
+      background: var(--color-bg-page);
+    }
+
+    ul {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-100);
+    }
+
+    a {
+      flex-direction: column;
+      gap: var(--space-050);
+      width: auto;
+      height: calc(var(--space-600) + var(--space-100));
+      border-radius: var(--radius-lg);
+      border-color: transparent;
+      background: transparent;
+    }
+  }
+</style>

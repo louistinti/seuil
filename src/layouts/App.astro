@@ -1,0 +1,202 @@
+---
+// Cadre des écrans du produit (/app). Thème sombre, données dans src/data/app.json, hors CMS.
+import '@fontsource/urbanist/latin-500.css';
+import '@fontsource/urbanist/latin-600.css';
+import '@fontsource/geist/latin-400.css';
+import '@fontsource/geist/latin-500.css';
+import '@fontsource/geist/latin-600.css';
+import '../styles/tokens.css';
+import '../styles/base.css';
+import '../styles/app.css';
+import '../components/Bouton.astro';
+import BarreApp from '../components/app/BarreApp.astro';
+import EtatErreur from '../components/app/EtatErreur.astro';
+import NavigationApp from '../components/app/NavigationApp.astro';
+import Squelette from '../components/app/Squelette.astro';
+import { mention } from '../lib/app/donnees';
+import { ENTREES, type EcranApp } from '../lib/app/navigation';
+
+interface Props {
+  titre: string;
+  description: string;
+  ecran: EcranApp;
+  chemin?: string;
+}
+const { titre, description, ecran, chemin = ENTREES.find((e) => e.cle === ecran)!.href } = Astro.props;
+---
+
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{`${titre} | Seuil`}</title>
+    <meta name="description" content={description} />
+    <!-- Hors du plan du site tant que le lien depuis le site n'est pas décidé. -->
+    <meta name="robots" content="noindex" />
+    <link rel="canonical" href={new URL(chemin, Astro.site)} />
+    <meta name="theme-color" content="#121516" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <!-- États de démonstration, posés avant l'affichage pour éviter un clignotement. -->
+    <script is:inline>
+      (function () {
+        var etat = new URLSearchParams(location.search).get('etat');
+        if (etat === 'chargement' || etat === 'erreur') document.documentElement.dataset.etatDemo = etat;
+      })();
+    </script>
+  </head>
+  <body class="app" data-theme="produit">
+    <a class="lien-evitement" href="#contenu">Aller au contenu</a>
+    <div class="cadre">
+      <BarreApp />
+      <div class="zone-nav"><NavigationApp courant={ecran} /></div>
+      <main id="contenu">
+        <div class="entete-app">
+          <div class="entete-textes">
+            <h1>{titre}</h1>
+            <div class="si-pret"><slot name="sous-titre" /></div>
+          </div>
+          <div class="si-pret"><slot name="actions" /></div>
+        </div>
+        <p class="message-app si-pret" role="status" data-message></p>
+        <div class="si-pret"><slot /></div>
+        <div class="zone-etat zone-etat--chargement"><Squelette /></div>
+        <div class="zone-etat zone-etat--erreur"><EtatErreur chemin={chemin} /></div>
+      </main>
+      <footer>
+        <p>{mention}</p>
+        <div class="pied-actions">
+          <button type="button" class="lien-app" data-reinitialiser>Réinitialiser la démo</button>
+          <a class="lien-app" href="/">Retour au site</a>
+        </div>
+      </footer>
+    </div>
+
+    <script>
+      import { annoncer } from '../lib/app/dom';
+      import { reinitialiser } from '../lib/app/stockage';
+
+      document.querySelector('[data-reinitialiser]')?.addEventListener('click', () => {
+        reinitialiser();
+        annoncer('Démo réinitialisée : décisions, journal et brouillon de règle sont effacés de ce navigateur.');
+        window.scrollTo({ top: 0 });
+      });
+    </script>
+  </body>
+</html>
+
+<style>
+  .cadre {
+    display: grid;
+    grid-template-columns: var(--space-600) minmax(0, 1fr);
+    grid-template-areas:
+      'barre barre'
+      'nav contenu'
+      'nav pied';
+    grid-template-rows: auto 1fr auto;
+    gap: var(--space-300);
+    max-width: var(--grid-desktop-viewport);
+    min-height: 100vh;
+    margin: 0 auto;
+    padding: var(--space-300);
+  }
+
+  .cadre > :global(header) {
+    grid-area: barre;
+  }
+
+  .zone-nav {
+    grid-area: nav;
+    padding-top: var(--space-150);
+  }
+
+  main {
+    grid-area: contenu;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-300);
+    min-width: 0;
+  }
+
+  .entete-app {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-200) var(--space-300);
+  }
+
+  .entete-textes {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-100);
+    min-width: 0;
+  }
+
+  h1 {
+    font-family: var(--title-lg-family);
+    font-size: var(--title-lg-size);
+    line-height: var(--title-lg-line);
+    font-weight: var(--title-lg-weight);
+    letter-spacing: var(--title-lg-tracking);
+  }
+
+  /* La zone de message reste dans la page pour être annoncée, sans prendre de place quand elle est vide. */
+  .message-app:empty {
+    margin-top: calc(-1 * var(--space-300));
+  }
+
+  footer {
+    grid-area: pied;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0 var(--space-300);
+    padding-top: var(--space-200);
+    border-top: 1px solid var(--color-border-default);
+    color: var(--color-text-secondary);
+    font-size: var(--text-sm-size);
+    line-height: var(--text-sm-line);
+  }
+
+  .pied-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-300);
+  }
+
+  @media (max-width: 767px) {
+    .cadre {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas: 'barre' 'contenu' 'pied';
+      gap: var(--space-200);
+      padding: var(--space-200) var(--grid-mobile-margin);
+      /* Dégage la barre basse : 56 px et ses marges. */
+      padding-bottom: calc(var(--space-1000) + var(--space-200) + env(safe-area-inset-bottom, 0px));
+    }
+
+    .zone-nav {
+      position: absolute;
+      padding: 0;
+    }
+
+    main {
+      gap: var(--space-200);
+    }
+
+    h1 {
+      font-size: var(--title-md-size);
+      line-height: var(--title-md-line);
+    }
+
+    .message-app:empty {
+      margin-top: calc(-1 * var(--space-200));
+    }
+
+    /* Le focus au clavier ne passe jamais sous la barre basse. */
+    :global(html) {
+      scroll-padding-bottom: var(--space-1200);
+    }
+  }
+</style>
