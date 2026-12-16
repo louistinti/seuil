@@ -23,7 +23,6 @@
     "affichage": {
       "dans_la_limite": "usage de la limite en pourcentage, une décimale (88,2 %)",
       "au_dela_de_la_limite": "plus de pourcentage : « Dépasse la limite de X € », avec X = total − limite",
-      "limite_absente": "Limite à fixer",
       "bloc_regle": "le bloc règle cite la règle et, quand une condition a échoué, la liste des conditions en cause",
       "conditions": {
         "regle_1_depassement": "Encours après commande de {total} supérieur à {plafond} (limite + 10 %)",
@@ -31,8 +30,7 @@
         "regle_3_limite": "Encours après commande de {total} supérieur à la limite de {limite}",
         "regle_4_couverture": "Couverture de {couverture} inférieure à {total}",
         "regle_4_retard": "Retard en cours de {jours} jours",
-        "regle_4_pire_retard": "Pire retard sur 12 mois de {jours} jours, au-delà de 30 jours",
-        "regle_4_limite_absente": "Nouveau client, sans historique"
+        "regle_4_pire_retard": "Pire retard sur 12 mois de {jours} jours, au-delà de 30 jours"
       }
     }
   },
