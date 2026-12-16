@@ -1,0 +1,219 @@
+/* Styles partagés des écrans du produit (/app), en thème sombre. Toutes les valeurs viennent de tokens.css. */
+
+.app [hidden] {
+  display: none !important;
+}
+
+.app {
+  min-height: 100vh;
+}
+
+/* Carte de verre : la surface de tous les panneaux du produit. */
+.carte-app {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-200);
+  min-width: 0;
+  padding: var(--space-300);
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--color-border-glass);
+  background: var(--color-bg-glass);
+}
+
+.titre-app {
+  font-family: var(--text-md-family);
+  font-size: var(--text-md-size);
+  line-height: var(--text-md-line);
+  font-weight: 500;
+}
+
+.titre-app:focus,
+[data-focus]:focus {
+  outline: none;
+}
+
+.petit {
+  font-size: var(--text-sm-size);
+  line-height: var(--text-sm-line);
+}
+
+/* Deux colonnes : le travail à gauche, le détail à droite. Une seule en dessous de 1024 px. */
+.colonnes-app {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-300);
+}
+
+.pile-app {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-300);
+  min-width: 0;
+}
+
+.entete-carte {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-100) var(--space-200);
+}
+
+.actions-app {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-150);
+}
+
+/* Bouton secondaire de verre, comme dans le rédacteur de règle. */
+.app .bouton--verre {
+  border: 1px solid var(--color-border-glass);
+  background: var(--color-bg-glass);
+  color: var(--color-text-primary);
+  font-weight: 500;
+}
+
+.app .bouton--verre:hover {
+  background: var(--color-bg-subtle);
+}
+
+/* 40 px : réservé au desktop dans le produit. */
+.app .bouton--compact {
+  height: var(--space-500);
+  padding: 0 var(--space-200);
+  font-size: var(--text-sm-size);
+  line-height: var(--text-sm-line);
+}
+
+.lien-app {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: var(--space-050);
+  min-height: var(--target-min);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-accent-text);
+  font-size: var(--text-sm-size);
+  line-height: var(--text-sm-line);
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.lien-app:hover {
+  text-decoration: underline;
+}
+
+/* Chip de filtre avec compteur. Même composant que les chips du simulateur. */
+.chips-app {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-100);
+}
+
+.chip-app {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-100);
+  height: var(--target-min);
+  padding: 0 var(--space-200);
+  border-radius: var(--radius-full);
+  border: 1px solid var(--color-border-glass);
+  background: var(--color-bg-glass);
+  color: var(--color-text-primary);
+  font-size: var(--text-sm-size);
+  line-height: var(--text-sm-line);
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.chip-app:hover {
+  background: var(--color-bg-subtle);
+}
+
+.chip-app[aria-pressed='true'] {
+  background: var(--color-text-primary);
+  border-color: var(--color-text-primary);
+  color: var(--color-bg-page);
+}
+
+/* Message après une action : icône et texte, jamais la couleur seule. La zone existe toujours, pour être annoncée. */
+.message-app:not(:empty) {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-100);
+  padding: var(--space-150) var(--space-200);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-bg-surface);
+  font-size: var(--text-sm-size);
+  line-height: var(--text-sm-line);
+}
+
+.message-app svg {
+  flex: none;
+  margin-top: calc(var(--space-050) / 2);
+}
+
+/* État vide : phrase, précision et suite possible. */
+.vide-app {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-100);
+  padding: var(--space-300);
+  border-radius: var(--radius-lg);
+  border: 1px dashed var(--color-border-strong);
+}
+
+.vide-app .bouton {
+  margin-top: var(--space-100);
+}
+
+/* États de démonstration (?etat=chargement, ?etat=erreur) : posés sur <html> avant l'affichage. */
+.zone-etat,
+[data-etat-demo] .si-pret {
+  display: none;
+}
+
+[data-etat-demo='chargement'] .zone-etat--chargement,
+[data-etat-demo='erreur'] .zone-etat--erreur {
+  display: block;
+}
+
+@media (max-width: 1023px) {
+  .colonnes-app {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 767px) {
+  .carte-app {
+    padding: var(--space-200);
+  }
+
+  .colonnes-app,
+  .pile-app {
+    gap: var(--space-200);
+  }
+
+  .app .bouton--compact {
+    height: var(--space-600);
+    padding: 0 var(--space-300);
+    font-size: var(--text-md-size);
+    line-height: var(--text-md-line);
+  }
+
+  .actions-app {
+    gap: var(--space-100);
+  }
+
+  /* Les deux choix en pleine largeur : aucun n'est plus facile à toucher que l'autre. */
+  .actions-app .bouton {
+    width: 100%;
+  }
+}

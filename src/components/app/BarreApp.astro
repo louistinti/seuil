@@ -1,0 +1,148 @@
+---
+// Barre du haut : logo, recherche, « Données fictives » (toujours visible), personne connectée.
+import Etiquette from '../Etiquette.astro';
+import Icone from '../Icone.astro';
+import { utilisateur } from '../../lib/app/donnees';
+---
+
+<header class="barre">
+  <a class="logo-app" href="/app/exceptions" aria-label="Seuil, file des exceptions"><span aria-hidden="true">S</span></a>
+
+  <!-- Sans JavaScript ou depuis un autre écran, la recherche ouvre la file filtrée. Dans la file, elle filtre à la frappe. -->
+  <form class="recherche" role="search" action="/app/exceptions" method="get">
+    <label class="sr-only" for="recherche-client">Rechercher un client dans la file</label>
+    <Icone nom="recherche" />
+    <input id="recherche-client" type="search" name="client" placeholder="Rechercher un client" autocomplete="off" />
+  </form>
+
+  <div class="compte">
+    <Etiquette>Données fictives</Etiquette>
+    <p class="personne">
+      <span class="initiales" aria-hidden="true">{utilisateur.initiales}</span>
+      <span class="nom"><span class="sr-only">Connecté : </span>{utilisateur.nom}</span>
+    </p>
+  </div>
+</header>
+
+<style>
+  .barre {
+    display: flex;
+    align-items: center;
+    gap: var(--space-300);
+  }
+
+  .logo-app {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--space-600);
+    height: var(--space-600);
+    border-radius: var(--radius-full);
+    background: var(--color-accent-default);
+    color: var(--color-text-on-accent);
+    font-family: var(--title-sm-family);
+    font-size: var(--title-sm-size);
+    line-height: var(--title-sm-line);
+    font-weight: var(--title-sm-weight);
+    text-decoration: none;
+  }
+
+  .recherche {
+    position: relative;
+    flex: 0 1 400px;
+    display: flex;
+    align-items: center;
+  }
+
+  .recherche :global(svg) {
+    position: absolute;
+    left: var(--space-200);
+    color: var(--color-text-secondary);
+    pointer-events: none;
+  }
+
+  .recherche input {
+    width: 100%;
+    height: var(--space-600);
+    padding: 0 var(--space-200) 0 var(--space-600);
+    border-radius: var(--radius-full);
+    border: 1px solid var(--color-border-strong);
+    background: var(--color-bg-glass);
+    font-size: var(--text-sm-size);
+    line-height: var(--text-sm-line);
+  }
+
+  .recherche input::placeholder {
+    color: var(--color-text-secondary);
+    opacity: 1;
+  }
+
+  .recherche input:hover {
+    border-color: var(--color-text-primary);
+  }
+
+  .compte {
+    display: flex;
+    align-items: center;
+    gap: var(--space-150);
+    margin-left: auto;
+  }
+
+  .compte :global(.etiquette) {
+    align-self: center;
+  }
+
+  .personne {
+    display: flex;
+    align-items: center;
+    gap: var(--space-150);
+    height: var(--space-600);
+    padding: 0 var(--space-200) 0 var(--space-050);
+    border-radius: var(--radius-full);
+    border: 1px solid var(--color-border-glass);
+    background: var(--color-bg-glass);
+    font-size: var(--text-sm-size);
+    line-height: var(--text-sm-line);
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .initiales {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--space-500);
+    height: var(--space-500);
+    border-radius: var(--radius-full);
+    background: var(--color-bg-subtle);
+    font-weight: 600;
+  }
+
+  @media (max-width: 1023px) {
+    .barre {
+      flex-wrap: wrap;
+      gap: var(--space-200);
+    }
+
+    .recherche {
+      order: 3;
+      flex: 1 1 100%;
+    }
+  }
+
+  /* Mobile : la personne se réduit à ses initiales, son nom reste lu. */
+  @media (max-width: 767px) {
+    .personne {
+      padding: 0 var(--space-050);
+    }
+
+    .nom {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+    }
+  }
+</style>

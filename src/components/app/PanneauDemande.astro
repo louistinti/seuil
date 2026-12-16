@@ -1,0 +1,105 @@
+---
+// Panneau « Demande sélectionnée » : les faits, la règle et ce qui est en cause, avant les deux choix.
+// Contre le biais d'automatisation : « Accepter » n'est en accent que s'il ne demande pas de motif.
+// En règle 4, les règles n'ont rien recommandé : les deux boutons ont le même poids.
+import Badge from '../Badge.astro';
+import Icone from '../Icone.astro';
+import BadgePriorite from './BadgePriorite.astro';
+import BlocRegle from './BlocRegle.astro';
+import ChoixDecision from './ChoixDecision.astro';
+import ListeFaits from './ListeFaits.astro';
+import SaisieMotif from './SaisieMotif.astro';
+import type { Demande } from '../../lib/app/donnees';
+import { faitsDemande } from '../../lib/app/file';
+import { annonceMotif, motifRequis } from '../../lib/app/journal';
+import { euros } from '../../lib/simulateur';
+
+interface Props {
+  demande: Demande;
+  masque: boolean;
+}
+const { demande, masque } = Astro.props;
+const { decision: d, entites } = demande;
+const enAccent = !motifRequis(d.regle, 'Acceptée');
+const annonce = annonceMotif(d.regle, ['Acceptée', 'Refusée']);
+---
+
+<section class="carte-app panneau-demande" data-panneau={demande.id} aria-labelledby={`titre-${demande.id}`} hidden={masque}>
+  <div class="entete-carte">
+    <p class="texte-secondaire petit">Demande sélectionnée</p>
+    <Badge resultat="Envoyée à l'analyste" />
+  </div>
+
+  <div class="identite">
+    <h2 id={`titre-${demande.id}`} tabindex="-1" data-focus>{demande.client.nom}</h2>
+    <p class="texte-secondaire petit chiffres">
+      Commande de {euros(demande.montant)}{entites.length > 0 && `, ${entites.length} entités`}
+    </p>
+    {d.priorite === 'haute' && <BadgePriorite />}
+  </div>
+
+  <ListeFaits faits={faitsDemande(demande)} titre="Faits de la demande" />
+
+  <BlocRegle decision={d} />
+
+  {
+    d.resultat !== "Envoyée à l'analyste" && (
+      <div class="renvoi">
+        <p class="petit texte-secondaire">Les règles avaient tranché :</p>
+        <Badge resultat={d.resultat} />
+        <p class="petit" data-renvoi />
+      </div>
+    )
+  }
+
+  {
+    entites.length > 0 && (
+      <div>
+        <h3>Encours par entité</h3>
+        <ListeFaits faits={entites.map((e) => ({ libelle: e.nom, valeur: euros(e.encours) }))} />
+      </div>
+    )
+  }
+
+  <ChoixDecision id={demande.id} annonce={annonce}>
+    <button type="button" class:list={['bouton', enAccent ? 'bouton--principal' : 'bouton--verre']} data-choix="Acceptée" aria-describedby={`annonce-${demande.id}`}>
+      Accepter la commande{enAccent && <Icone nom="fleche" />}
+    </button>
+    <button type="button" class="bouton bouton--verre" data-choix="Refusée" aria-describedby={`annonce-${demande.id}`}>Refuser</button>
+  </ChoixDecision>
+  <SaisieMotif id={demande.id} />
+</section>
+
+<style>
+  .panneau-demande {
+    gap: var(--space-250);
+  }
+
+  .identite {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-100);
+  }
+
+  h2 {
+    font-family: var(--title-md-family);
+    font-size: var(--title-md-size);
+    line-height: var(--title-md-line);
+    font-weight: var(--title-md-weight);
+  }
+
+  h3 {
+    margin-bottom: var(--space-050);
+    color: var(--color-text-secondary);
+    font-size: var(--text-xs-size);
+    line-height: var(--text-xs-line);
+    font-weight: 600;
+  }
+
+  .renvoi {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-100);
+  }
+</style>

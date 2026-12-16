@@ -1,0 +1,27 @@
+---
+// Boutons de décision (slot) précédés d'une phrase qui dit, avant le clic, quand un motif sera demandé.
+// Logique : src/lib/app/decision-dom.ts masque l'ensemble pendant la saisie du motif.
+interface Props {
+  /** Identifiant de la demande : les boutons reprennent `annonce-<id>` dans `aria-describedby`. */
+  id: string;
+  annonce: string | null;
+}
+const { id, annonce } = Astro.props;
+---
+
+<div class="choix" data-choix-zone>
+  {annonce && <p class="texte-secondaire petit" id={`annonce-${id}`}>{annonce}</p>}
+  <div class="actions-app"><slot /></div>
+</div>
+
+<style>
+  .choix {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-150);
+  }
+
+  .choix[hidden] {
+    display: none;
+  }
+</style>

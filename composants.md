@@ -244,6 +244,65 @@ Seuil est une entreprise fictive, conçue comme démonstration. Ce document acco
   - Focus : il suit le contenu qui apparaît (ligne de statut après une traduction, un choix ou un test ; champ après « Modifier la phrase » ou « Recommencer » ; premier bloc après « Modifier la règle »). Ctrl + Entrée lance la traduction.
   - Données et textes du panneau : `src/data/regles-langage-naturel.json`, hors CMS, comme le simulateur. Une phrase d'exemple et sa traduction vont ensemble. Les textes de la section (surtitre, titre, phrase, coches) sont dans Sanity : bloc fonctionnalité, visuel « langage-naturel ».
 
+## Écrans du produit (/app)
+
+Composants ajoutés pour le prototype. Code dans `src/components/app/`, styles partagés dans `src/styles/app.css`, données dans `src/data/app.json`. Thème produit sur toute la page.
+
+### Navigation du produit
+- **Variantes.** Desktop : colonne d'icônes rondes de 48 px. Mobile (non dessinée) : barre basse fixe, 4 entrées, icône et libellé toujours visibles.
+- **États.** Défaut et page courante : dessinés sur desktop (fond `--color-text-primary`, icône `--color-bg-page`, `aria-current="page"`). Survol : à dériver (`--color-bg-subtle`, et le nom de l'écran apparaît à droite, comme au focus). Focus : règle commune. Désactivé, erreur : sans objet.
+- **Tokens.** `--color-bg-glass`, `--color-border-glass`, `--color-bg-subtle`, `--color-text-primary`, `--color-bg-page`, `--color-border-strong`, `--radius-full`, `--radius-lg`, `--radius-sm`, `--text-xs-*`, `--space-100`, `--space-150`.
+- **Règle d'usage.** Seuls les écrans qui existent y figurent : pas d'Accueil ni d'Alertes, visibles sur les maquettes.
+- **Sections.** Tous les écrans `/app`.
+
+### Ligne de file
+- **Variantes.** Desktop : ligne de tableau sur 4 colonnes. Mobile : carte empilée, chaque valeur avec son libellé.
+- **États.** Défaut et sélectionnée (contour `--color-accent-default`, `aria-current="true"` sur le bouton) : dessinés. Survol : `--color-bg-subtle`. Focus : règle commune, autour de toute la ligne. Désactivé, erreur : sans objet.
+- **Contenu.** Nom du client (bouton qui couvre la ligne), Badge de priorité, règle et motif, commande, après commande / limite, usage ou dépassement, échéance. Au-delà de la limite : « Dépasse la limite de X € », jamais de pourcentage.
+- **Tokens.** `--color-bg-glass`, `--color-border-glass`, `--color-accent-default`, `--color-text-primary`, `--color-text-secondary`, `--radius-lg`, `--text-md-*`, `--text-sm-*`, `--text-xs-*`, `--figure-sm-weight`, `--space-200`.
+- **Sections.** File des exceptions.
+
+### Panneau de demande
+- **Variantes.** Client seul, groupe (encours par entité), demande renvoyée depuis la fiche client (résultat des règles et motif du renvoi).
+- **États.** Défaut : dessiné. Saisie du motif : à dériver (voir Saisie de motif). Masqué quand une autre demande est sélectionnée.
+- **Règle d'usage.** Les faits et la règle précèdent les boutons. « Accepter la commande » est en accent seulement si ce choix ne demande pas de motif. En règle 4, les règles n'ont rien recommandé : les deux boutons ont le même poids. Une phrase reliée aux boutons annonce, avant le clic, quand un motif sera demandé.
+- **Comportement.** À la sélection, le focus va sur le titre et une zone `aria-live="polite"` annonce la demande. Après une décision, il va sur la demande suivante, ou sur l'état vide.
+- **Tokens.** Ceux de Carte de chiffre, Bloc règle et Bouton, `--title-md-*`, `--space-250`.
+- **Sections.** File des exceptions.
+
+### Saisie de motif
+- **Variantes.** Une seule : phrase qui rappelle ce que la règle a établi, champ de 3 lignes, bouton de confirmation et « Annuler ».
+- **États.** Défaut, focus, erreur : ceux du Champ texte. Erreur : « Écrivez un motif d'au moins 10 caractères. », `role="alert"`, focus rendu au champ. Désactivé : sans objet, le bouton reste actif et l'erreur explique.
+- **Comportement.** Remplace les boutons quand la politique demande un motif : choix contre la règle, ou tout choix en règle 4. Échap ou « Annuler » rend le focus au bouton d'origine.
+- **Tokens.** `--color-bg-subtle`, `--color-border-strong`, `--color-text-primary`, `--color-state-refused-text`, `--radius-md`, `--text-sm-*`, `--text-xs-*`, `--space-100`, `--space-150`, `--space-200`.
+- **Sections.** File des exceptions, fiche client.
+
+### Entrée de journal
+- **Variantes.** Décision (recommandation des règles, règle citée et conditions, décision prise, motif), action sur une règle (brouillon enregistré, validation demandée, règle en toutes lettres).
+- **États.** Statique : une entrée ne se modifie pas. État vide du journal : phrase et lien vers la file.
+- **Contenu.** Toujours qui et quand. En règle 4, la recommandation est « Aucune, les règles n'ont pas tranché ». Le titre du motif dit si la décision va contre la règle.
+- **Tokens.** Ceux de Carte de chiffre et de Badge d'état, `--text-sm-*`, `--text-xs-*`, `--color-text-secondary`, `--space-200`, `--space-300`.
+- **Sections.** Journal d'audit.
+
+### Carte de règle
+- **Variantes.** Lecture seule (règles 1, 3 et 4), modifiable (règle 2).
+- **États.** Lecture et modification (contour `--color-accent-default`, étiquette « En cours de modification ») : dessinés. Brouillon enregistré et règle publiée : à dériver (étiquette et bouton « Modifier »). Survol et focus des blocs : ceux du Rédacteur de règle.
+- **Comportement.** Blocs et vocabulaire du Rédacteur de règle. « Ajouter une condition » ajoute jusqu'à 2 conditions, chacune avec un bouton « Retirer ». Le brouillon est testé à sa place dans l'ordre des règles.
+- **Tokens.** Ceux des blocs du Rédacteur de règle, `--color-accent-default`, `--radius-sm`, `--radius-full`, `--space-400`.
+- **Sections.** Éditeur de règles.
+
+### Squelette
+- **Variantes.** Une seule : liste à gauche, panneau à droite, empilés sur mobile.
+- **États.** Statique, opacité animée, sans animation si `prefers-reduced-motion`. Annoncé une fois (« Chargement des données. »), formes masquées aux lecteurs d'écran.
+- **Tokens.** `--color-bg-subtle`, `--radius-sm`, `--radius-full`, et ceux de Carte de chiffre.
+- **Sections.** Tous les écrans `/app`, avec `?etat=chargement`.
+
+### État vide et état d'erreur
+- **Variantes.** Vide (titre, précision, suite possible), sans résultat (retour à toute la file), erreur de données (icône, message, « Réessayer »).
+- **États.** Statique. L'erreur porte `role="alert"`, son titre `--color-state-refused-text` et une icône.
+- **Tokens.** Contour pointillé `--color-border-strong`, `--radius-lg`, `--space-300`, `--space-100`.
+- **Sections.** File des exceptions, journal, tous les écrans `/app` avec `?etat=erreur`.
+
 ## Ce qui n'est pas dessiné
 
 - Menu mobile ouvert.

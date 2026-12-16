@@ -1,0 +1,193 @@
+---
+// Ligne de la file des exceptions. Desktop : ligne de tableau. Mobile : carte empilée, mêmes données, même ordre.
+// Les rôles ARIA sont écrits en toutes lettres : un tableau mis en grille par CSS les perd dans certains navigateurs.
+import Icone from '../Icone.astro';
+import BadgePriorite from './BadgePriorite.astro';
+import type { Demande } from '../../lib/app/donnees';
+import { apresSurLimite, motifCourt } from '../../lib/app/file';
+import { affichageUsage, euros } from '../../lib/simulateur';
+import { nomRegle } from '../../lib/simulateur-affichage';
+
+interface Props {
+  demande: Demande;
+  selectionnee: boolean;
+  masquee: boolean;
+}
+const { demande, selectionnee, masquee } = Astro.props;
+const { decision: d } = demande;
+---
+
+<tr role="row" class="ligne-demande" data-ligne={demande.id} hidden={masquee}>
+  <th role="rowheader" scope="row" class="client">
+    <span class="nom">
+      <!-- Le bouton couvre toute la ligne : une seule cible au clavier, toute la surface à la souris. -->
+      <button type="button" data-ouvrir={demande.id} aria-current={selectionnee ? 'true' : undefined}>{demande.client.nom}</button>
+      {d.priorite === 'haute' && <BadgePriorite />}
+    </span>
+    <span class="motif-ligne"><strong>{nomRegle(d)}.</strong> {motifCourt(d)}</span>
+  </th>
+  <td role="cell" class="chiffres montant">
+    <span class="libelle-mobile" aria-hidden="true">Commande</span>
+    <span>{euros(demande.montant)}</span>
+  </td>
+  <td role="cell" class="chiffres">
+    <span class="libelle-mobile" aria-hidden="true">Après commande / limite</span>
+    <span class="double">
+      <span>{apresSurLimite(d)}</span>
+      <span class="texte-secondaire second">{affichageUsage(d)}</span>
+    </span>
+  </td>
+  <td role="cell">
+    <span class="libelle-mobile" aria-hidden="true">Échéance</span>
+    <span class="double">
+      <span class="echeance"><Icone nom="horloge" />{demande.echeance}</span>
+      <span class="texte-secondaire second">Reçue {demande.recue}</span>
+    </span>
+  </td>
+</tr>
+
+<style>
+  .ligne-demande {
+    position: relative;
+    display: grid;
+    grid-template-columns: var(--colonnes-file);
+    align-items: center;
+    gap: var(--space-150);
+    padding: var(--space-200);
+    border: 1px solid transparent;
+    border-radius: var(--radius-lg);
+    font-size: var(--text-sm-size);
+    line-height: var(--text-sm-line);
+  }
+
+  .ligne-demande:hover {
+    background: var(--color-bg-subtle);
+  }
+
+  .ligne-demande:has(button[aria-current='true']) {
+    border-color: var(--color-accent-default);
+    background: var(--color-bg-glass);
+  }
+
+  th {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-050);
+    min-width: 0;
+    font-weight: 400;
+    text-align: left;
+  }
+
+  td {
+    padding: 0;
+    text-align: right;
+  }
+
+  .nom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-050) var(--space-100);
+  }
+
+  button {
+    min-height: var(--target-min);
+    padding: 0;
+    border: 0;
+    background: transparent;
+    font-size: var(--text-md-size);
+    line-height: var(--text-md-line);
+    font-weight: 500;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  button::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius-lg);
+  }
+
+  /* Le contour de focus suit la ligne, pas seulement le nom. */
+  button:focus-visible {
+    outline: none;
+  }
+
+  button:focus-visible::after {
+    outline: 2px solid var(--color-focus-ring);
+    outline-offset: 2px;
+  }
+
+  .motif-ligne {
+    color: var(--color-text-secondary);
+  }
+
+  .motif-ligne strong {
+    color: var(--color-text-primary);
+    font-weight: 500;
+  }
+
+  .montant {
+    font-size: var(--text-md-size);
+    line-height: var(--text-md-line);
+    font-weight: var(--figure-sm-weight);
+  }
+
+  .double {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-050);
+    font-weight: var(--figure-sm-weight);
+  }
+
+  .second {
+    font-size: var(--text-xs-size);
+    line-height: var(--text-xs-line);
+    font-weight: 400;
+  }
+
+  .echeance {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--space-100);
+    white-space: nowrap;
+  }
+
+  .libelle-mobile {
+    display: none;
+  }
+
+  @media (max-width: 767px) {
+    .ligne-demande {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-150);
+      border-color: var(--color-border-glass);
+      background: var(--color-bg-glass);
+    }
+
+    td {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--space-200);
+    }
+
+    .montant {
+      font-size: var(--text-sm-size);
+      line-height: var(--text-sm-line);
+    }
+
+    .double {
+      flex: none;
+    }
+
+    .libelle-mobile {
+      display: inline;
+      text-align: left;
+      color: var(--color-text-secondary);
+      font-weight: 400;
+    }
+  }
+</style>

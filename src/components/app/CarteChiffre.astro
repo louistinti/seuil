@@ -1,0 +1,73 @@
+---
+// Carte de chiffre : un libellé, une valeur, une ligne secondaire ou une jauge (toujours accompagnée de sa valeur en texte).
+interface Props {
+  libelle: string;
+  valeur: string;
+  precision: string;
+  /** Remplissage de la jauge, de 0 à 100. Absent : pas de jauge. */
+  jauge?: number;
+}
+const { libelle, valeur, precision, jauge } = Astro.props;
+---
+
+<div class="carte-app carte-chiffre">
+  <dt>{libelle}</dt>
+  <dd class="valeur chiffres">{valeur}</dd>
+  <dd class="precision chiffres">
+    {
+      jauge !== undefined && (
+        <span class="jauge" aria-hidden="true">
+          <span style={`width: ${jauge}%`} />
+        </span>
+      )
+    }
+    {precision}
+  </dd>
+</div>
+
+<style>
+  .carte-chiffre {
+    gap: var(--space-100);
+  }
+
+  dt,
+  .precision {
+    color: var(--color-text-secondary);
+    font-size: var(--text-sm-size);
+    line-height: var(--text-sm-line);
+  }
+
+  dd {
+    margin: 0;
+  }
+
+  .valeur {
+    font-size: clamp(var(--figure-md-size), 2.6vw, var(--figure-lg-size));
+    line-height: var(--figure-lg-line);
+    font-weight: var(--figure-lg-weight);
+    letter-spacing: var(--figure-lg-tracking);
+    white-space: nowrap;
+  }
+
+  .jauge {
+    display: block;
+    height: var(--space-100);
+    margin-bottom: var(--space-100);
+    border-radius: var(--radius-full);
+    background: var(--color-border-default);
+    overflow: hidden;
+  }
+
+  .jauge span {
+    display: block;
+    height: 100%;
+    border-radius: var(--radius-full);
+    background: var(--color-gauge-fill);
+  }
+
+  @media (max-width: 767px) {
+    .valeur {
+      font-size: var(--figure-lg-size);
+    }
+  }
+</style>

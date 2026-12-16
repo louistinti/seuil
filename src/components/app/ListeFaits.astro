@@ -1,0 +1,49 @@
+---
+// Liste de faits chiffrés : libellé à gauche, valeur à droite, un filet entre les lignes.
+interface Props {
+  faits: { libelle: string; valeur: string }[];
+  titre?: string;
+}
+const { faits, titre } = Astro.props;
+---
+
+<dl class="faits-app chiffres" aria-label={titre}>
+  {
+    faits.map((f) => (
+      <div>
+        <dt>{f.libelle}</dt>
+        <dd>{f.valeur}</dd>
+      </div>
+    ))
+  }
+</dl>
+
+<style>
+  .faits-app {
+    margin: 0;
+    font-size: var(--text-sm-size);
+    line-height: var(--text-sm-line);
+  }
+
+  .faits-app div {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-200);
+    padding: var(--space-100) 0;
+  }
+
+  .faits-app div + div {
+    border-top: 1px solid var(--color-border-default);
+  }
+
+  dt {
+    color: var(--color-text-secondary);
+  }
+
+  dd {
+    margin: 0;
+    font-weight: var(--figure-sm-weight);
+    text-align: right;
+  }
+</style>

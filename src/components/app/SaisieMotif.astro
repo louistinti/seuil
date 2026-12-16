@@ -1,0 +1,73 @@
+---
+// Motif écrit, demandé quand la politique l'exige (choix contre la règle, ou règle 4). Masqué jusque-là.
+// Logique : src/lib/app/decision-dom.ts. Le motif va au journal d'audit.
+import Icone from '../Icone.astro';
+import { ERREUR_MOTIF } from '../../lib/app/journal';
+
+interface Props {
+  /** Identifiant de la demande, pour des id uniques dans la page. */
+  id: string;
+}
+const { id } = Astro.props;
+---
+
+<form class="motif" data-motif novalidate hidden>
+  <label for={`motif-${id}`}>Motif de votre décision</label>
+  <p class="texte-secondaire petit" id={`motif-aide-${id}`} data-motif-aide></p>
+  <textarea id={`motif-${id}`} name="motif" rows="3" aria-describedby={`motif-aide-${id} motif-erreur-${id}`} aria-required="true"></textarea>
+  <p class="erreur-motif" id={`motif-erreur-${id}`} role="alert" data-motif-erreur hidden>
+    <Icone nom="alerte" taille={14} />
+    <span>{ERREUR_MOTIF}</span>
+  </p>
+  <div class="actions-app">
+    <button type="submit" class="bouton bouton--principal" data-motif-confirmer></button>
+    <button type="button" class="bouton bouton--verre" data-motif-annuler>Annuler</button>
+  </div>
+</form>
+
+<style>
+  .motif {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-100);
+  }
+
+  label {
+    font-size: var(--text-sm-size);
+    line-height: var(--text-sm-line);
+    font-weight: 500;
+  }
+
+  textarea {
+    width: 100%;
+    min-height: var(--space-1200);
+    padding: var(--space-150) var(--space-200);
+    border-radius: var(--radius-md);
+    border: 1px solid var(--color-border-strong);
+    background: var(--color-bg-subtle);
+    color: var(--color-text-primary);
+    font: inherit;
+    resize: vertical;
+  }
+
+  textarea:hover {
+    border-color: var(--color-text-primary);
+  }
+
+  textarea[aria-invalid='true'] {
+    border: 2px solid var(--color-state-refused-text);
+  }
+
+  .erreur-motif {
+    display: flex;
+    align-items: center;
+    gap: var(--space-050);
+    color: var(--color-state-refused-text);
+    font-size: var(--text-xs-size);
+    line-height: var(--text-xs-line);
+  }
+
+  .actions-app {
+    margin-top: var(--space-100);
+  }
+</style>
