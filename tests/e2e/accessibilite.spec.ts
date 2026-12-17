@@ -112,7 +112,23 @@ test.describe('simulateur au clavier', () => {
     await expect(sim.locator('[data-sim="usage"]')).not.toContainText('%');
     await expect(sim.locator('[data-sim="conditions"]')).toContainText(/couverture de 200\s000\s€ inférieure à 250\s001\s€/);
     await expect(sim.locator('[data-sim="regle"]')).toHaveText('Par défaut');
-    await expect(sim.getByText('Priorité haute', { exact: true })).toBeVisible();
+    const badge = sim.getByText('Priorité haute', { exact: true });
+    await expect(badge).toBeVisible();
+    // Fond plein, pour ne pas se confondre avec l'étiquette à contour « Données fictives ».
+    await expect(badge).toHaveCSS('background-color', 'rgb(243, 244, 244)');
+    await expect(badge).toHaveCSS('color', 'rgb(18, 21, 22)');
+  });
+
+  test('tarifs : tranches de chiffre d’affaires en Geist, à chiffres tabulaires', async ({ page }) => {
+    await page.goto('/tarifs');
+    const tranches = page.locator('.valeur-clients');
+    // Sans ce compte, la boucle passerait à vide si la classe changeait.
+    await expect(tranches).toHaveCount(3);
+    for (const tranche of await tranches.all()) {
+      await expect(tranche).toHaveText(/\d\u00a0M€$/);
+      await expect(tranche).toHaveCSS('font-family', /^Geist/);
+      await expect(tranche).toHaveCSS('font-variant-numeric', 'tabular-nums');
+    }
   });
 
   test('saisie invalide : message d’erreur en role="alert"', async ({ page }) => {

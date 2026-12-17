@@ -1,6 +1,7 @@
 ---
 // Simulateur de décision : seul composant interactif côté client, en TypeScript sans framework.
 // Rendu initial côté serveur (Menuiseries Valdorre, 38 000 €), puis mis à jour par le script.
+import BadgePriorite from './BadgePriorite.astro';
 import Etiquette from './Etiquette.astro';
 import Icone from './Icone.astro';
 import {
@@ -86,7 +87,7 @@ const ligneUsage = affichageUsage(d);
         </span>
         <p class="phrase" data-sim="verdict">{VERDICTS[d.resultat]}</p>
         <span class="priorite" data-sim="priorite" hidden={d.priorite !== 'haute'}>
-          <Etiquette>Priorité haute</Etiquette>
+          <BadgePriorite />
         </span>
       </div>
 
