@@ -121,7 +121,11 @@ test.describe('simulateur au clavier', () => {
 
   test('tarifs : tranches de chiffre d’affaires en Geist, à chiffres tabulaires', async ({ page }) => {
     await page.goto('/tarifs');
-    for (const tranche of await page.locator('.valeur-clients').all()) {
+    const tranches = page.locator('.valeur-clients');
+    // Sans ce compte, la boucle passerait à vide si la classe changeait.
+    await expect(tranches).toHaveCount(3);
+    for (const tranche of await tranches.all()) {
+      await expect(tranche).toHaveText(/\d\u00a0M€$/);
       await expect(tranche).toHaveCSS('font-family', /^Geist/);
       await expect(tranche).toHaveCSS('font-variant-numeric', 'tabular-nums');
     }
