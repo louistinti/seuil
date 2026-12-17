@@ -93,7 +93,7 @@ Seuil est une entreprise fictive, conçue comme démonstration. Ce document acco
 - **Variantes.** « Priorité haute » uniquement (demandes de la règle 4).
 - **États.** Défaut : dessiné. Non interactif.
 - **Tokens.** Fond `--color-text-primary`, texte `--color-bg-page`, `--radius-full`, `--text-xs-*`.
-- **Sections.** bloc fonctionnalité (file des exceptions).
+- **Sections.** hero (simulateur), bloc fonctionnalité (file des exceptions). Code : `src/components/BadgePriorite.astro`.
 
 ### Échéance
 - **Variantes.** Icône horloge et texte neutre (« Livraison demain », « Sous 3 jours », « Sans échéance »). Jamais d'ambre : l'ambre est réservé à l'état Envoyée à l'analyste.
@@ -198,7 +198,7 @@ Seuil est une entreprise fictive, conçue comme démonstration. Ce document acco
 ### Carte de formule
 - **Variantes.** Claire, mise en avant (thème produit). Ordre du contenu : nom, chiffre d'affaires, description, prix (montant et précision, par exemple « HT par mois »), liste à coches, bouton. Sous les cartes : la ligne de source.
 - **États.** Défaut : dessiné. La carte n'est pas cliquable.
-- **Tokens.** Ceux de Carte de contenu, `--title-sm-*` pour la tranche de chiffre d'affaires. Ligne de source : `--text-sm-*`, `--color-text-secondary`.
+- **Tokens.** Ceux de Carte de contenu, `--figure-md-*` pour la tranche de chiffre d'affaires, en Geist comme tout montant. Ligne de source : `--text-sm-*`, `--color-text-secondary`.
 - **Règle d'usage.** Les formules se distinguent d'abord par la tranche de chiffre d'affaires annuel. Prix et seuils sont remplis et sourcés : la ligne de source les accompagne toujours.
 - **Sections.** tarifs.
 

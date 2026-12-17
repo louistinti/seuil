@@ -25,7 +25,7 @@ const { section: s } = Astro.props;
           <h3 class="titre-carte">{typo(f.nom)}</h3>
           <div class="clients">
             <span class="libelle-clients">Chiffre d'affaires</span>
-            <div class:list={['valeur-clients', { 'valeur-clients--emplacement': !f.chiffreAffaires.valeur }]}>
+            <div class:list={['valeur-clients', 'chiffres', { 'valeur-clients--emplacement': !f.chiffreAffaires.valeur }]}>
               {typo(f.chiffreAffaires.valeur || f.chiffreAffaires.emplacement)}
             </div>
           </div>
@@ -89,10 +89,9 @@ const { section: s } = Astro.props;
     display: flex;
     align-items: center;
     min-height: 72px;
-    font-family: var(--title-sm-family);
-    font-size: var(--title-sm-size);
-    line-height: var(--title-sm-line);
-    font-weight: 500;
+    font-size: var(--figure-md-size);
+    line-height: var(--figure-md-line);
+    font-weight: var(--figure-md-weight);
   }
 
   .valeur-clients--emplacement {
