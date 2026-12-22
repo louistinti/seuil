@@ -1,4 +1,5 @@
 ---
+// La mention de droits est écrite ici et non dans Sanity : elle ne peut pas être retirée par erreur.
 import { typo } from '../lib/typo';
 import type { Reglages } from '../lib/types';
 
@@ -19,6 +20,7 @@ const { reglages } = Astro.props;
         </p>
       )
     }
+    <p class="mention">© 2026 Louis Tintillier. Tous droits réservés.</p>
   </div>
   <nav aria-label="Pied de page">
     {reglages.piedDePage.map((l) => <a href={l.href}>{typo(l.libelle)}</a>)}

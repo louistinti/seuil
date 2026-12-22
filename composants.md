@@ -41,7 +41,7 @@ Seuil est une entreprise fictive, conçue comme démonstration. Ce document acco
 - **Variantes.** Desktop en ligne, mobile empilé.
 - **États.** Défaut : dessiné. Survol des liens : `--color-accent-text`. Focus : règle commune. Autres : sans objet.
 - **Tokens.** `--color-border-default`, `--color-text-primary`, `--color-text-secondary`, `--text-sm-*`.
-- **Contenu obligatoire.** « Seuil est une entreprise fictive, conçue comme démonstration. »
+- **Contenu obligatoire.** « Seuil est une entreprise fictive, conçue comme démonstration. » et « © 2026 Louis Tintillier. Tous droits réservés. » (écrite dans le composant).
 - **Sections.** Toutes les pages.
 
 ## Actions

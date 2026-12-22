@@ -1,6 +1,7 @@
 {
   "name": "seuil",
   "private": true,
+  "license": "UNLICENSED",
   "type": "module",
   "version": "0.1.0",
   "description": "Site de démonstration de Seuil, entreprise fictive. Astro + Sanity.",

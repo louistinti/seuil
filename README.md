@@ -59,3 +59,7 @@ Partage : chaque page a son image `/partage/<page>.png` (1200 × 630), généré
 ## Règles
 
 Les consignes complètes sont dans `CLAUDE.md` et `composants.md`. En bref : aucune valeur en dur hors des tokens, aucun chiffre de marché, témoignage ou logo inventé (les emplacements restent des emplacements), jamais de tiret cadratin, « Données fictives » sur toute capture ou tout panneau.
+
+## Droits
+
+© 2026 Louis Tintillier. Tous droits réservés. Ce dépôt est public pour être consulté. Aucune réutilisation n'est permise sans autorisation écrite : voir [LICENSE](LICENSE).

@@ -1,0 +1,35 @@
+Copyright (c) 2026 Louis Tintillier. Tous droits réservés.
+
+Site de démonstration « Seuil » (https://seuil.louistdesign.me).
+
+Ce dépôt est public pour être consulté, dans le cadre d'un portfolio. Cette
+consultation ne donne aucune licence. Sans autorisation écrite préalable de
+Louis Tintillier, il est interdit, en tout ou partie, à titre gratuit ou payant :
+
+- de copier, reproduire ou héberger ce projet ;
+- de le modifier, de l'adapter ou d'en tirer un autre projet ;
+- de le distribuer, de le publier, de le vendre ou d'en concéder l'usage ;
+- de le présenter comme son propre travail.
+
+Cela couvre le code source, le design, les maquettes, le design system, les
+textes, les images et les données fictives.
+
+Exceptions :
+
+- les composants tiers (dépendances npm, polices) restent soumis à leurs propres
+  licences et appartiennent à leurs auteurs ;
+- les droits que les conditions d'utilisation de GitHub accordent à ses
+  utilisateurs pour les dépôts publics, et ceux que la loi accorde, ne sont pas
+  modifiés.
+
+Demande d'autorisation : https://louistdesign.me
+
+----------------------------------------------------------------------------
+
+Copyright (c) 2026 Louis Tintillier. All rights reserved.
+
+This repository is public for viewing only, as part of a portfolio. No license
+is granted. No part of it may be copied, modified, distributed, hosted, sold or
+reused without prior written permission from Louis Tintillier. Third-party
+components remain under their own licenses. Rights granted by the GitHub Terms
+of Service or by law are not affected. The French version prevails.
