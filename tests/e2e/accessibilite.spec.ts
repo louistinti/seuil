@@ -16,6 +16,7 @@ for (const chemin of PAGES) {
   test(`la mention de fiction est en pied de page sur ${chemin}`, async ({ page }) => {
     await page.goto(chemin);
     await expect(page.locator('footer')).toContainText('Seuil est une entreprise fictive, conçue comme démonstration.');
+    await expect(page.locator('footer')).toContainText('© 2026 Louis Tintillier. Tous droits réservés.');
   });
 
   test(`hiérarchie des titres sans niveau sauté sur ${chemin}`, async ({ page }) => {
