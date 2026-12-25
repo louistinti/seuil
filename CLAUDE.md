@@ -9,7 +9,8 @@ Ce repo contient le site, et lui seul. L'app est un autre projet (`louistinti/se
 1. Trouver la ligne de la demande dans la table et lire ses fichiers. Deux lignes concernées : les deux. Aucune : chercher dans `src/` et `content/pages.json` le texte visible à l'écran.
 2. Suivre un import seulement si la modification en dépend. Ne pas parcourir le repo pour se faire une idée d'ensemble.
 3. Modifier, puis lancer les tests de la ligne.
-4. À la fin, une seule fois : tous les contrôles (voir Commandes).
+4. Après chaque modification, relire la ligne de la table et la corriger dans le même commit si elle n'est plus exacte : fichier ajouté, déplacé, renommé ou supprimé, nouvelle section, test ajouté ou déplacé. Même chose pour la règle de la partie, dans `.claude/rules/`.
+5. À la fin, une seule fois : tous les contrôles (voir Commandes).
 
 Un nom seul (`Capture`) est dans `src/components/`, `lib/` est `src/lib/`. `-g` est un filtre à ajouter à `npm run test:e2e --`.
 
@@ -39,7 +40,7 @@ Un nom seul (`Capture`) est dans `src/components/`, `lib/` est `src/lib/`. `-g` 
 - `content/captures/`.
 - `package-lock.json` et `studio/package-lock.json` : bloqués dans `.claude/settings.json`.
 
-Les règles propres à une partie sont dans `.claude/rules/` et se chargent à l'ouverture d'un de ses fichiers. Fichier déplacé ou renommé : corriger la table dans le même commit.
+Les règles propres à une partie sont dans `.claude/rules/` et se chargent à l'ouverture d'un de ses fichiers.
 
 ## Stack
 
