@@ -30,6 +30,7 @@ Un nom seul (`Capture`) est dans `src/components/`, `lib/` est `src/lib/`. `-g` 
 | Lecture du contenu | `lib/contenu.ts`, `lib/types.ts` | `npm run build` |
 | Couleurs, tailles, espacements | `src/styles/tokens.css`, `src/styles/base.css` | `-g "axe"` |
 | Mise en ligne, Vercel, domaine | Section « Mise en ligne » de `README.md`, `vercel.json` | `npm run build` |
+| Vérifications des pull requests (GitHub Actions) | `.github/workflows/tests.yml` | les mêmes commandes, en local |
 
 **Ne pas lire, sauf si la demande en parle :**
 

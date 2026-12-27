@@ -1,0 +1,45 @@
+# Vérifications lancées à chaque pull request.
+# Aucun secret : sans SANITY_PROJECT_ID, le build lit content/pages.json.
+# Il n'y a pas d'étape « lint » : le projet n'a pas de linter.
+name: Tests
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            studio/package-lock.json
+      - run: npm ci
+      - name: Types du site
+        run: npm run check
+      - name: Moteur de décision et préparation du contenu
+        run: npm test
+      - name: Build
+        run: npm run build
+      - name: Dépendances du Studio
+        run: npm ci --prefix studio
+      - name: Types du Studio
+        run: npm --prefix studio run typecheck
+      - name: Navigateur
+        run: npx playwright install --with-deps chromium
+      - name: Parcours, clavier et accessibilité
+        run: npm run test:e2e
